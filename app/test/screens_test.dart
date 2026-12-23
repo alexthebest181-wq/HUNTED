@@ -18,7 +18,7 @@ import 'package:hunted/screens/results.dart';
 import 'package:hunted/screens/shell.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:supabase_flutter/supabase_flutter.dart' hide Size;
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 const shots = String.fromEnvironment('SHOTS');
 final fx = jsonDecode(File('test/fixtures.json').readAsStringSync()) as Map<String, dynamic>;
