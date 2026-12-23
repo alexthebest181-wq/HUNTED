@@ -80,6 +80,8 @@ jobs:
             echo "::warning::No signing key secret. This APK gets a throwaway key, so phones must uninstall the old version first. See README, step 4."
           fi
       - name: Build APK
+        id: build
+        shell: bash
         working-directory: app
         env:
           HUNTED_KEYSTORE_PASSWORD: ${{ secrets.HUNTED_KEYSTORE_PASSWORD }}
@@ -89,8 +91,14 @@ jobs:
           flutter build apk --release --target-platform android-arm,android-arm64 \
             --build-name "1.0.$GITHUB_RUN_NUMBER" --build-number "$GITHUB_RUN_NUMBER" \
             --dart-define "SUPABASE_URL=$SUPABASE_URL" \
-            --dart-define "SUPABASE_PUBLISHABLE_KEY=$SUPABASE_PUBLISHABLE_KEY"
+            --dart-define "SUPABASE_PUBLISHABLE_KEY=$SUPABASE_PUBLISHABLE_KEY" 2>&1 | tee "$RUNNER_TEMP/build.log"
           mv build/app/outputs/flutter-apk/app-release.apk "$RUNNER_TEMP/HUNTED.apk"
+      - name: Show why the build failed
+        if: failure() && steps.build.outcome == 'failure'
+        run: |
+          why=$(grep -nE '^e: |error:|Error:|What went wrong|^> |^Execution failed|FAILED|requires|Missing class' "$RUNNER_TEMP/build.log" | head -40 | cut -c1-400)
+          why=${why//'%'/'%25'}; why=${why//$'\n'/'%0A'}
+          echo "::error title=APK build failed::$why"
       - uses: actions/upload-artifact@v7
         with:
           name: HUNTED-apk
