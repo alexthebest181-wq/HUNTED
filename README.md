@@ -6,10 +6,9 @@
 
 ## Download the Android app
 
-- **Newest build:** Releases, then `latest`, then `HUNTED.apk`.
-- **Any build:** Actions, then a run, then the `HUNTED-apk` artifact (a zip; needs a GitHub login).
+**[Download the newest HUNTED.apk](https://github.com/alexthebest181-wq/HUNTED/releases/latest/download/HUNTED.apk)** and open it on your phone.
 
-Every push builds a new APK, and pushes to `main` replace the one on the `latest` release.
+Or open the **Actions** tab, choose the top green run and tap **TAP HERE TO DOWNLOAD** on its page. Every push to `main` builds a new app.
 
 The app needs a server before anyone can play. That is steps 1 to 3, about 20 minutes, once.
 
@@ -41,9 +40,9 @@ You need two values from Supabase, **Project Settings > API**: the project URL a
 - **Best:** in GitHub, open **Settings > Secrets and variables > Actions > Variables** and add `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`. Run the workflow again. Every new APK then connects by itself.
 - **Quick:** type them into the app the first time it opens, on each phone.
 
-## 4. Signing key, so updates install over the old version
+## 4. Optional: your own signing key
 
-Android only updates an app signed with the same key. In **Settings > Secrets and variables > Actions > Secrets** add:
+Android only updates an app signed with the same key. GitHub keeps one for you between builds, but drops it after 7 days without a build. Then everyone must uninstall once. For a permanent key, open **Settings > Secrets and variables > Actions > Secrets** and add:
 
 - `HUNTED_KEYSTORE_BASE64`: the keystore file as base64 text
 - `HUNTED_KEYSTORE_PASSWORD`: its password
@@ -54,7 +53,7 @@ Create a key once and keep a backup, because it cannot be replaced:
 keytool -genkeypair -v -keystore hunted.jks -alias hunted -keyalg RSA -keysize 2048 -validity 10000
 ```
 
-Until these exist, builds still work but phones must uninstall the previous version first.
+Switching to your own key also needs one uninstall. Do it before you give the app to many people.
 
 ## 5. Optional: delete match photos on schedule
 

@@ -1,9 +1,12 @@
-name: Build APK
+# Builds the HUNTED Android app (APK) in GitHub's cloud. Nothing needs to be installed on the PC.
+# Runs on every change on main, or by hand: Actions tab > "HUNTED Android APK" > Run workflow.
+# When it is green, tap the download link on the run's page. The newest app is always at:
+#   https://github.com/<your-github-name>/HUNTED/releases/latest/download/HUNTED.apk
+name: HUNTED Android APK
 
-# Every push tests the game and builds a fresh APK. On main it also replaces the
-# APK on the "latest" release, so phones can always use the same download link.
 on:
   push:
+    branches: [main]
   workflow_dispatch:
 
 concurrency:
@@ -69,6 +72,14 @@ jobs:
           flutter pub get
           flutter analyze
           FLUTTER_ROOT=$HOME/flutter flutter test test/
+      # Without secrets the APK is signed with a "debug" key made on the first build. Keeping that file in
+      # GitHub's cache gives the next APK the same key, so it installs over the old app. GitHub drops the
+      # cache after 7 days without builds; then one uninstall is needed. The two secrets in README avoid that.
+      - name: Keep the same signing key between builds
+        uses: actions/cache@v6
+        with:
+          path: ~/.android/debug.keystore
+          key: hunted-android-debug-keystore-v1
       - name: Prepare signing key
         env:
           KEYSTORE: ${{ secrets.HUNTED_KEYSTORE_BASE64 }}
@@ -76,8 +87,10 @@ jobs:
           if [ -n "$KEYSTORE" ]; then
             echo "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/hunted.jks"
             echo "HUNTED_KEYSTORE=$RUNNER_TEMP/hunted.jks" >> "$GITHUB_ENV"
-          else
-            echo "::warning::No signing key secret. This APK gets a throwaway key, so phones must uninstall the old version first. See README, step 4."
+          elif [ ! -f ~/.android/debug.keystore ]; then
+            mkdir -p ~/.android
+            keytool -genkeypair -keystore ~/.android/debug.keystore -storepass android -keypass android \
+              -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
           fi
       - name: Build APK
         id: build
@@ -99,16 +112,55 @@ jobs:
           why=$(grep -nE '^e: |error:|Error:|What went wrong|^> |^Execution failed|FAILED|requires|Missing class' "$RUNNER_TEMP/build.log" | head -40 | cut -c1-400)
           why=${why//'%'/'%25'}; why=${why//$'\n'/'%0A'}
           echo "::error title=APK build failed::$why"
-      - uses: actions/upload-artifact@v7
+      - name: Check the APK
+        run: |
+          AAPT=$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -1)
+          "$AAPT" dump badging "$RUNNER_TEMP/HUNTED.apk" | tee "$RUNNER_TEMP/apk_info.txt" | grep -E "^package|targetSdk|launchable"
+          for p in ACCESS_FINE_LOCATION RECORD_AUDIO CAMERA BLUETOOTH_SCAN BLUETOOTH_ADVERTISE INTERNET; do
+            grep -q "android.permission.$p" "$RUNNER_TEMP/apk_info.txt" || { echo "::error::The APK lacks $p"; exit 1; }
+          done
+      - name: Also attach the app to this run (Artifacts)
+        uses: actions/upload-artifact@v7
         with:
-          name: HUNTED-apk
+          name: HUNTED-apk-build-${{ github.run_number }}
           path: ${{ runner.temp }}/HUNTED.apk
           if-no-files-found: error
-      - name: Replace the latest download
+          retention-days: 30
+      - name: Publish on the Releases page
         if: github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
+          TAG: hunted-android-${{ github.run_number }}
+          PAGE: https://github.com/${{ github.repository }}
         run: |
-          gh release view latest >/dev/null 2>&1 || gh release create latest --title "HUNTED for Android" --notes "Always the newest build."
-          gh release upload latest "$RUNNER_TEMP/HUNTED.apk" --clobber
-          gh release edit latest --notes "Build $GITHUB_RUN_NUMBER from ${GITHUB_SHA::7}. Download HUNTED.apk and open it on your phone."
+          cat > "$RUNNER_TEMP/notes.md" <<EOF
+          # 👉 [TAP HERE TO DOWNLOAD THE APP]($PAGE/releases/download/$TAG/HUNTED.apk)
+
+          **Install:** open the downloaded file on your Android phone. Android asks once to allow installing from your browser: allow it, then install.
+
+          Always-newest link (bookmark it): $PAGE/releases/latest/download/HUNTED.apk
+          EOF
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$RUNNER_TEMP/HUNTED.apk" --clobber
+          else
+            gh release create "$TAG" "$RUNNER_TEMP/HUNTED.apk" --latest --target "$GITHUB_SHA" \
+              --title "HUNTED for Android (build $GITHUB_RUN_NUMBER)" --notes-file "$RUNNER_TEMP/notes.md"
+          fi
+      - name: Show the result on the run page
+        if: always()
+        env:
+          PAGE: https://github.com/${{ github.repository }}
+          RESULT: ${{ job.status }}
+        run: |
+          {
+            if [ "$RESULT" = "success" ]; then
+              echo "## ✅ HUNTED (build $GITHUB_RUN_NUMBER) is ready"
+              echo ""
+              echo "# 👉 [TAP HERE TO DOWNLOAD HUNTED.apk]($PAGE/releases/latest/download/HUNTED.apk)"
+            else
+              echo "## ❌ The build failed: screenshot this box and send it to Claude"
+              echo '```'
+              if [ -f "$RUNNER_TEMP/build.log" ]; then grep -E "error|FAILURE|What went wrong" -A3 "$RUNNER_TEMP/build.log" | head -80; else echo "(the APK step did not run)"; fi
+              echo '```'
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"

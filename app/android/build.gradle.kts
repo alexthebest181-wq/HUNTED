@@ -19,6 +19,12 @@ subprojects {
     project.evaluationDependsOn(":app")
 }
 
+// Android's release lint crashes on a plugin's comments (NoSuchMethodError inside lint itself), which stops
+// the build. It only produces reports, so skip it. flutter analyze still checks this app's code.
+subprojects {
+    tasks.matching { it.name.startsWith("lintVital") }.configureEach { enabled = false }
+}
+
 tasks.register<Delete>("clean") {
     delete(rootProject.layout.buildDirectory)
 }

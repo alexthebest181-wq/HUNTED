@@ -12,3 +12,4 @@ supabase/.branches/
 .claude/
 .DS_Store
 __pycache__/
+.kotlin/
