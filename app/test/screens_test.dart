@@ -1,0 +1,221 @@
+// Drives the real screens with answers captured from the real database rules (supabase/tests/fixtures.sql).
+// With --dart-define=SHOTS=<folder> it also saves a picture of each screen.
+import 'dart:convert';
+import 'dart:io';
+import 'dart:ui' as ui;
+
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:hunted/core/settings.dart';
+import 'package:hunted/core/theme.dart';
+import 'package:hunted/screens/auth.dart';
+import 'package:hunted/screens/lobby.dart';
+import 'package:hunted/screens/match.dart';
+import 'package:hunted/screens/results.dart';
+import 'package:hunted/screens/shell.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' hide Size;
+
+const shots = String.fromEnvironment('SHOTS');
+final fx = jsonDecode(File('test/fixtures.json').readAsStringSync()) as Map<String, dynamic>;
+final calls = <(String, Map<String, dynamic>)>[];
+final answers = <String, Object?>{};
+
+/// Moves the captured times so the match appears to be happening now.
+Map<String, dynamic> live(String k) {
+  final s = jsonDecode(jsonEncode(fx[k])) as Map<String, dynamic>;
+  final by = DateTime.now().toUtc().difference(DateTime.parse(s['now'] as String));
+  Object? fix(Object? v) => switch (v) {
+        Map m => {for (final e in m.entries) '${e.key}': fix(e.value)},
+        List l => [for (final x in l) fix(x)],
+        String t when RegExp(r'^\d{4}-\d\d-\d\dT').hasMatch(t) => DateTime.parse(t).add(by).toIso8601String(),
+        _ => v,
+      };
+  return fix(s)! as Map<String, dynamic>;
+}
+
+final client = MockClient((r) async {
+  final name = r.url.pathSegments.last;
+  final body = r.body.isEmpty ? <String, dynamic>{} : jsonDecode(r.body) as Map<String, dynamic>;
+  calls.add((name, body));
+  final a = answers[name];
+  return http.Response(jsonEncode(a), a == null && name.startsWith('radio') ? 503 : 200, headers: {'content-type': 'application/json; charset=utf-8'}, request: r);
+});
+
+Future<void> shoot(WidgetTester t, String name) async {
+  if (shots.isEmpty) return;
+  final b = t.renderObject<RenderRepaintBoundary>(find.byKey(const Key('shot')));
+  await t.runAsync(() async {
+    final png = await (await b.toImage(pixelRatio: 2)).toByteData(format: ui.ImageByteFormat.png);
+    File('$shots/$name.png')..createSync(recursive: true)..writeAsBytesSync(png!.buffer.asUint8List());
+  });
+}
+
+Future<void> open(WidgetTester t, Widget w, {Size size = const Size(390, 844), double scale = 1}) async {
+  t.view.physicalSize = size * 2;
+  t.view.devicePixelRatio = 2;
+  addTearDown(t.view.reset);
+  await t.pumpWidget(RepaintBoundary(key: const Key('shot'), child: MaterialApp(debugShowCheckedModeBanner: false, theme: huntedTheme(),
+      builder: (c, x) => MediaQuery(data: MediaQuery.of(c).copyWith(textScaler: TextScaler.linear(scale)), child: x!), home: w)));
+  for (var i = 0; i < 6; i++) {
+    await t.pump(const Duration(milliseconds: 120));
+  }
+}
+
+Future<void> close(WidgetTester t) async {
+  await t.pumpWidget(const SizedBox());
+  await t.runAsync(() async {
+    await Supabase.instance.client.removeAllChannels().timeout(const Duration(seconds: 1), onTimeout: () => []);
+    await Supabase.instance.client.realtime.disconnect();
+  });
+  await t.pump(const Duration(seconds: 60));
+}
+
+void main() {
+  setUpAll(() async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    SharedPreferences.setMockInitialValues({'vibration': false, 'effects': 0.0});
+    await Settings.instance.load();
+    // Plugins have no phone behind them here; answer "nothing" so the screens must cope.
+    for (final c in ['flutter.baseflow.com/geolocator', 'flutter.baseflow.com/geolocator_android', 'dev.fluttercommunity.plus/battery', 'flutter.baseflow.com/permissions/methods', 'plugins.flutter.io/path_provider']) {
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(MethodChannel(c), (m) async => switch (m.method) { 'isLocationServiceEnabled' => true, 'checkPermission' || 'requestPermission' => 0, 'getBatteryLevel' => 80, 'getApplicationCacheDirectory' || 'getTemporaryDirectory' => Directory.systemTemp.path, _ => null });
+    }
+    await Supabase.initialize(url: 'https://test.supabase.co', publishableKey: 'sb_publishable_test_0123456789', httpClient: client,
+        authOptions: const FlutterAuthClientOptions(localStorage: EmptyLocalStorage(), autoRefreshToken: false, detectSessionInUri: false));
+    final root = Platform.environment['FLUTTER_ROOT'];
+    if (root != null) {
+      final dir = '$root/bin/cache/artifacts/material_fonts';
+      for (final (fam, files) in const [('Roboto', ['Roboto-Regular', 'Roboto-Medium', 'Roboto-Bold', 'Roboto-Black']), ('MaterialIcons', ['MaterialIcons-Regular'])]) {
+        final l = FontLoader(fam);
+        for (final f in files) {
+          final file = [File('$dir/$f.ttf'), File('$dir/$f.otf')].where((x) => x.existsSync()).firstOrNull;
+          if (file != null) l.addFont(Future.value(ByteData.sublistView(file.readAsBytesSync())));
+        }
+        await l.load();
+      }
+    }
+  });
+  setUp(() {
+    calls.clear();
+    answers
+      ..clear()
+      ..addAll({'my_profile': {...fx['my_profile'] as Map<String, dynamic>, 'party': null, 'active_match': null}, 'party_state': fx['party_state'], 'match_results': fx['match_results']});
+  });
+
+  testWidgets('sign in', (t) async {
+    await open(t, const AuthScreen());
+    await shoot(t, '01_sign_in');
+    expect(t.takeException(), isNull);
+  });
+
+  testWidgets('home and every tab', (t) async {
+    await open(t, const Shell());
+    expect(find.text('PLAY'), findsOneWidget);
+    await shoot(t, '02_home');
+    for (final (i, tab) in const ['Play', 'Profile', 'Shop', 'Settings'].indexed) {
+      await t.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text(tab)));
+      for (var k = 0; k < 6; k++) {
+        await t.pump(const Duration(milliseconds: 120));
+      }
+      await shoot(t, '0${i + 3}_${tab.toLowerCase()}');
+      expect(t.takeException(), isNull, reason: tab);
+    }
+    await close(t);
+  });
+
+  testWidgets('host lobby can start; guest lobby can only ready up', (t) async {
+    await open(t, const LobbyScreen());
+    expect(find.text('START MATCH'), findsOneWidget);
+    await shoot(t, '07_lobby');
+    await close(t);
+    answers['party_state'] = fx['party_guest'];
+    await open(t, const LobbyScreen());
+    expect(find.text('START MATCH'), findsNothing);
+    expect(find.byIcon(Icons.person_remove_outlined), findsNothing);
+    await close(t);
+  });
+
+  testWidgets('host chooses area', (t) async {
+    await open(t, AreaScreen(fx['party_state'] as Map<String, dynamic>));
+    expect(find.text('FIND SAFE SPOTS'), findsOneWidget);
+    await shoot(t, '08_area');
+    await close(t);
+  });
+
+  testWidgets('preparation', (t) async {
+    answers['heartbeat'] = live('prep');
+    await open(t, const MatchScreen('m'));
+    expect(find.text('TAKE PHOTO'), findsOneWidget);
+    expect(find.text('SHOP'), findsNothing);
+    await shoot(t, '09_prep');
+    await close(t);
+  });
+
+  testWidgets('survivor hunt, shop and puzzle', (t) async {
+    final s = answers['heartbeat'] = live('survivor');
+    await open(t, const MatchScreen('m'));
+    expect(find.text('SURVIVOR'), findsOneWidget);
+    expect(find.text('TAG'), findsNothing);
+    expect(find.text('Danger is close'), findsOneWidget);
+    await shoot(t, '10_survivor');
+    await t.tap(find.text('SHOP'));
+    for (var k = 0; k < 6; k++) {
+      await t.pump(const Duration(milliseconds: 120));
+    }
+    expect(find.text('LAST CHANCE', skipOffstage: false).evaluate().length + find.text('CLOAK').evaluate().length, greaterThan(0));
+    await shoot(t, '11_shop');
+    calls.clear();
+    await t.tap(find.widgetWithText(OutlinedButton, 'BUY').first);
+    await t.pump(const Duration(milliseconds: 50));
+    expect(calls.any((c) => c.$1 == 'buy_item' && c.$2['m'] == 'm' && c.$2['item'] == 'decoy'), isTrue);
+    await t.tap(find.byTooltip('Close'));
+    await t.pump(const Duration(milliseconds: 600));
+    await t.pump(const Duration(milliseconds: 600));
+    final o = ((s as Map)['objectives'] as List).firstWhere((x) => (x as Map)['in_range'] == true && x['done'] != true) as Map;
+    answers['start_objective'] = {'objective': o['id'], 'kind': 'circuit_adv', 'puzzle': {'n': 5, 'tiles': [10, 12, 5, 3, 6, 3, 5, 9, 5, 3, 5, 3, 6, 10, 5, 3, 5, 3, 5, 9, 5, 3, 5, 3, 3]}, 'solved': false, 'active': 0, 'required': 25};
+    await t.tap(find.text('START'));
+    for (var k = 0; k < 8; k++) {
+      await t.pump(const Duration(milliseconds: 120));
+    }
+    expect(find.text('Rebuild the main circuit'), findsOneWidget);
+    await shoot(t, '12_puzzle');
+    expect(t.takeException(), isNull);
+    await close(t);
+  });
+
+  testWidgets('killer hunt with large text on a small phone', (t) async {
+    answers['heartbeat'] = live('killer');
+    await open(t, const MatchScreen('m'));
+    expect(find.text('TAG'), findsOneWidget);
+    expect(find.text('SHOP'), findsNothing);
+    expect(find.text('THE HUNT HAS BEGUN'), findsNothing, reason: 'old events are not news after joining');
+    await shoot(t, '13_killer');
+    await close(t);
+    await open(t, const MatchScreen('m'), size: const Size(340, 640), scale: 1.4);
+    expect(t.takeException(), isNull);
+    await close(t);
+  });
+
+  testWidgets('extraction, eliminated and results', (t) async {
+    answers['heartbeat'] = live('extraction');
+    await open(t, const MatchScreen('m'));
+    expect(find.text('Extraction is active'), findsOneWidget);
+    await shoot(t, '14_extraction');
+    await close(t);
+    answers['heartbeat'] = live('eliminated');
+    await open(t, const MatchScreen('m'));
+    expect(find.text('YOU HAVE BEEN HUNTED'), findsOneWidget);
+    expect(find.byIcon(Icons.mic), findsNothing);
+    await shoot(t, '15_hunted');
+    await close(t);
+    await open(t, const ResultsScreen('m'));
+    await t.pump(const Duration(seconds: 2));
+    expect(find.text('SURVIVORS WIN'), findsOneWidget);
+    await shoot(t, '16_results');
+    await close(t);
+  });
+}

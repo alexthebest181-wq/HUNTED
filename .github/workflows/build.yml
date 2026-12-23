@@ -1,0 +1,106 @@
+name: Build APK
+
+# Every push tests the game and builds a fresh APK. On main it also replaces the
+# APK on the "latest" release, so phones can always use the same download link.
+on:
+  push:
+  workflow_dispatch:
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  FLUTTER_VERSION: 3.50.4
+
+jobs:
+  server-tests:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 3s --health-timeout 3s --health-retries 20
+    steps:
+      - uses: actions/checkout@v7
+      - name: Game rules on Postgres
+        shell: pwsh
+        run: ./supabase/tests/run.ps1 -Port 5432
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Edge Functions
+        working-directory: supabase/functions
+        run: |
+          deno check safe-points/index.ts radio/index.ts route/index.ts cleanup-photos/index.ts
+          deno test tests/
+
+  apk:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/flutter
+            ~/.pub-cache
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: build-${{ env.FLUTTER_VERSION }}-${{ hashFiles('app/pubspec.lock', 'app/android/**/*.kts') }}
+          restore-keys: build-${{ env.FLUTTER_VERSION }}-
+      - name: Install Flutter
+        run: |
+          [ -d ~/flutter ] || git clone --depth 1 -b $FLUTTER_VERSION https://github.com/flutter/flutter.git ~/flutter
+          echo "$HOME/flutter/bin" >> "$GITHUB_PATH"
+      - name: Analyze and test
+        working-directory: app
+        run: |
+          flutter pub get
+          flutter analyze
+          FLUTTER_ROOT=$HOME/flutter flutter test test/
+      - name: Prepare signing key
+        env:
+          KEYSTORE: ${{ secrets.HUNTED_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KEYSTORE" ]; then
+            echo "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/hunted.jks"
+            echo "HUNTED_KEYSTORE=$RUNNER_TEMP/hunted.jks" >> "$GITHUB_ENV"
+          else
+            echo "::warning::No signing key secret. This APK gets a throwaway key, so phones must uninstall the old version first. See README, step 4."
+          fi
+      - name: Build APK
+        working-directory: app
+        env:
+          HUNTED_KEYSTORE_PASSWORD: ${{ secrets.HUNTED_KEYSTORE_PASSWORD }}
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          flutter build apk --release --target-platform android-arm,android-arm64 \
+            --build-name "1.0.$GITHUB_RUN_NUMBER" --build-number "$GITHUB_RUN_NUMBER" \
+            --dart-define "SUPABASE_URL=$SUPABASE_URL" \
+            --dart-define "SUPABASE_PUBLISHABLE_KEY=$SUPABASE_PUBLISHABLE_KEY"
+          mv build/app/outputs/flutter-apk/app-release.apk "$RUNNER_TEMP/HUNTED.apk"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: HUNTED-apk
+          path: ${{ runner.temp }}/HUNTED.apk
+          if-no-files-found: error
+      - name: Replace the latest download
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view latest >/dev/null 2>&1 || gh release create latest --title "HUNTED for Android" --notes "Always the newest build."
+          gh release upload latest "$RUNNER_TEMP/HUNTED.apk" --clobber
+          gh release edit latest --notes "Build $GITHUB_RUN_NUMBER from ${GITHUB_SHA::7}. Download HUNTED.apk and open it on your phone."

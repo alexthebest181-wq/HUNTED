@@ -1,0 +1,14 @@
+# Secrets: never commit these
+.env
+.env.*
+!.env.example
+*.jks
+*.keystore
+key.properties
+
+# Local tooling
+supabase/.temp/
+supabase/.branches/
+.claude/
+.DS_Store
+__pycache__/

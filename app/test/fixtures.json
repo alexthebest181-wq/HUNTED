@@ -1,0 +1,1740 @@
+{
+    "prep": {
+        "id": "e9018385-c45c-43d8-ab3f-a0d6684324b8",
+        "lat": 45,
+        "lng": 25,
+        "now": "2026-12-23T11:36:45.412466+02:00",
+        "role": {
+            "id": "engineer",
+            "name": "Engineer",
+            "ability": "REPAIR",
+            "ready_at": null,
+            "description": "Faster at circuits and gears. Can repair a sabotaged objective you are standing at."
+        },
+        "shop": [
+            {
+                "id": "cloak",
+                "data": {
+                },
+                "name": "CLOAK",
+                "used": false,
+                "price": 100,
+                "bought": false,
+                "description": "Hides your digital activity from Killers for 45 seconds. You are still visible in person."
+            },
+            {
+                "id": "decoy",
+                "data": {
+                },
+                "name": "DECOY",
+                "used": false,
+                "price": 100,
+                "bought": false,
+                "description": "Place it, then trigger false digital activity from anywhere within 3 minutes."
+            },
+            {
+                "id": "radio_reset",
+                "data": {
+                },
+                "name": "RADIO RESET",
+                "used": false,
+                "price": 100,
+                "bought": false,
+                "description": "Clears the radio disruption that is active now."
+            },
+            {
+                "id": "override",
+                "data": {
+                },
+                "name": "OVERRIDE",
+                "used": false,
+                "price": 75,
+                "bought": false,
+                "description": "Clears an active sabotage from one objective."
+            },
+            {
+                "id": "accelerator",
+                "data": {
+                },
+                "name": "OBJECTIVE ACCELERATOR",
+                "used": false,
+                "price": 100,
+                "bought": false,
+                "description": "Your next objective takes half the time."
+            },
+            {
+                "id": "route_planner",
+                "data": {
+                },
+                "name": "ROUTE PLANNER",
+                "used": false,
+                "price": 50,
+                "bought": false,
+                "description": "Suggests a public walking route to an objective."
+            },
+            {
+                "id": "last_chance",
+                "data": {
+                },
+                "name": "LAST CHANCE",
+                "used": false,
+                "price": 300,
+                "bought": false,
+                "description": "Cancels one valid tag against you, then it is gone."
+            },
+            {
+                "id": "relocator",
+                "data": {
+                },
+                "name": "OBJECTIVE RELOCATOR",
+                "used": false,
+                "price": 150,
+                "bought": false,
+                "description": "Moves one unfinished objective to another safe spot."
+            },
+            {
+                "id": "emergency",
+                "data": {
+                },
+                "name": "EMERGENCY TRANSMISSION",
+                "used": false,
+                "price": 150,
+                "bought": false,
+                "description": "Sends one short message to your team during radio disruption, without a ping."
+            },
+            {
+                "id": "contract",
+                "data": {
+                },
+                "name": "BONUS CONTRACT",
+                "used": false,
+                "price": 75,
+                "bought": false,
+                "description": "Activate before an objective. Completing it pays 50 extra coins."
+            }
+        ],
+        "team": "survivor",
+        "accel": false,
+        "coins": 0,
+        "phase": "prep",
+        "events": [
+            {
+                "id": 1,
+                "data": {
+                },
+                "kind": "match_started"
+            }
+        ],
+        "gps_ok": true,
+        "radius": 100,
+        "status": "alive",
+        "ends_at": "2026-12-23T11:54:45.365375+02:00",
+        "hunt_at": "2026-12-23T11:39:45.365375+02:00",
+        "session": null,
+        "contract": false,
+        "progress": {
+            "done": 0,
+            "need": 6,
+            "hard_done": 0,
+            "need_hard": 2,
+            "extraction": false
+        },
+        "ble_token": "fbd5f03a-e013-4bef-bf75-25886070e42f",
+        "proximity": 0,
+        "team_list": [
+            {
+                "me": true,
+                "name": "Player_1",
+                "role": "Engineer",
+                "avatar": null,
+                "status": "active"
+            },
+            {
+                "me": false,
+                "name": "Player_3",
+                "role": null,
+                "avatar": null,
+                "status": "active"
+            },
+            {
+                "me": false,
+                "name": "Player_4",
+                "role": null,
+                "avatar": null,
+                "status": "active"
+            },
+            {
+                "me": false,
+                "name": "Player_5",
+                "role": null,
+                "avatar": null,
+                "status": "active"
+            },
+            {
+                "me": false,
+                "name": "Player_6",
+                "role": null,
+                "avatar": null,
+                "status": "active"
+            }
+        ],
+        "teammates": [
+        ],
+        "extraction": null,
+        "objectives": [
+        ],
+        "restricted": false,
+        "send_still": 5,
+        "cloak_until": null,
+        "moved_early": false,
+        "send_moving": 2,
+        "outside_left": null,
+        "role_revealed": false,
+        "disrupted_until": null
+    },
+    "killer": {
+        "id": "e9018385-c45c-43d8-ab3f-a0d6684324b8",
+        "lat": 45,
+        "lng": 25,
+        "now": "2026-12-23T11:36:45.58284+02:00",
+        "role": {
+            "id": "disrupter",
+            "name": "Communication Disrupter",
+            "ability": "DISRUPT",
+            "ready_at": null,
+            "description": "Disrupt Survivor radio for 30 seconds."
+        },
+        "team": "killer",
+        "coins": 0,
+        "phase": "hunt",
+        "events": [
+            {
+                "id": 1,
+                "data": {
+                },
+                "kind": "match_started"
+            },
+            {
+                "id": 2,
+                "data": {
+                },
+                "kind": "hunt_started"
+            }
+        ],
+        "gps_ok": true,
+        "photos": [
+            {
+                "lat": 45,
+                "lng": 25,
+                "path": "e9018385-c45c-43d8-ab3f-a0d6684324b8/00000000-0000-4000-8000-000000000001/a.jpg",
+                "minutes_ago": 4
+            }
+        ],
+        "radius": 100,
+        "status": "alive",
+        "traces": [
+            {
+                "id": 1,
+                "lat": 44.9999053340412,
+                "lng": 24.99959957981475,
+                "radius": 30
+            },
+            {
+                "id": 2,
+                "lat": 44.99997855337016,
+                "lng": 25.000452067579733,
+                "radius": 30
+            },
+            {
+                "id": 3,
+                "lat": 44.99969999906476,
+                "lng": 24.999622255279036,
+                "radius": 30
+            }
+        ],
+        "ends_at": "2026-12-23T11:51:40.365375+02:00",
+        "hunt_at": "2026-12-23T11:36:40.365375+02:00",
+        "session": null,
+        "progress": {
+            "done": 3,
+            "need": 6,
+            "hard_done": 0,
+            "need_hard": 2,
+            "extraction": false
+        },
+        "proximity": 0,
+        "team_list": [
+            {
+                "me": true,
+                "name": "Player_2",
+                "role": "Communication Disrupter",
+                "avatar": null,
+                "status": "active"
+            }
+        ],
+        "teammates": [
+        ],
+        "objectives": [
+            {
+                "id": "9339d672-9917-41a4-b149-dffa63acd4b2",
+                "lat": 44.9998023715415,
+                "lng": 25.000482753461824,
+                "done": false,
+                "hard": false,
+                "kind": "signal",
+                "in_range": false,
+                "shielded": false,
+                "sabotaged_until": null
+            },
+            {
+                "id": "6a18e62f-09d6-47ec-8b44-8cda7c3cced9",
+                "lat": 45.000071864894,
+                "lng": 25.000101632307754,
+                "done": false,
+                "hard": false,
+                "kind": "container",
+                "in_range": false,
+                "shielded": false,
+                "sabotaged_until": null
+            },
+            {
+                "id": "173ef3e6-8475-4a61-a8e3-67c9f28517fd",
+                "lat": 44.9998023715415,
+                "lng": 25.000101632307754,
+                "done": false,
+                "hard": false,
+                "kind": "circuit",
+                "in_range": false,
+                "shielded": false,
+                "sabotaged_until": null
+            }
+        ],
+        "restricted": false,
+        "send_still": 5,
+        "moved_early": false,
+        "send_moving": 2,
+        "outside_left": null,
+        "phantom_until": null,
+        "role_revealed": false,
+        "disrupted_until": null,
+        "sabotage_ready_at": null
+    },
+    "survivor": {
+        "id": "e9018385-c45c-43d8-ab3f-a0d6684324b8",
+        "lat": 45,
+        "lng": 25,
+        "now": "2026-12-23T11:36:45.566832+02:00",
+        "role": {
+            "id": "engineer",
+            "name": "Engineer",
+            "ability": "REPAIR",
+            "ready_at": null,
+            "description": "Faster at circuits and gears. Can repair a sabotaged objective you are standing at."
+        },
+        "shop": [
+            {
+                "id": "cloak",
+                "data": {
+                },
+                "name": "CLOAK",
+                "used": false,
+                "price": 100,
+                "bought": true,
+                "description": "Hides your digital activity from Killers for 45 seconds. You are still visible in person."
+            },
+            {
+                "id": "decoy",
+                "data": {
+                },
+                "name": "DECOY",
+                "used": false,
+                "price": 100,
+                "bought": false,
+                "description": "Place it, then trigger false digital activity from anywhere within 3 minutes."
+            },
+            {
+                "id": "radio_reset",
+                "data": {
+                },
+                "name": "RADIO RESET",
+                "used": false,
+                "price": 100,
+                "bought": false,
+                "description": "Clears the radio disruption that is active now."
+            },
+            {
+                "id": "override",
+                "data": {
+                },
+                "name": "OVERRIDE",
+                "used": false,
+                "price": 75,
+                "bought": false,
+                "description": "Clears an active sabotage from one objective."
+            },
+            {
+                "id": "accelerator",
+                "data": {
+                },
+                "name": "OBJECTIVE ACCELERATOR",
+                "used": false,
+                "price": 100,
+                "bought": false,
+                "description": "Your next objective takes half the time."
+            },
+            {
+                "id": "route_planner",
+                "data": {
+                },
+                "name": "ROUTE PLANNER",
+                "used": false,
+                "price": 50,
+                "bought": false,
+                "description": "Suggests a public walking route to an objective."
+            },
+            {
+                "id": "last_chance",
+                "data": {
+                },
+                "name": "LAST CHANCE",
+                "used": false,
+                "price": 300,
+                "bought": true,
+                "description": "Cancels one valid tag against you, then it is gone."
+            },
+            {
+                "id": "relocator",
+                "data": {
+                },
+                "name": "OBJECTIVE RELOCATOR",
+                "used": false,
+                "price": 150,
+                "bought": false,
+                "description": "Moves one unfinished objective to another safe spot."
+            },
+            {
+                "id": "emergency",
+                "data": {
+                },
+                "name": "EMERGENCY TRANSMISSION",
+                "used": false,
+                "price": 150,
+                "bought": false,
+                "description": "Sends one short message to your team during radio disruption, without a ping."
+            },
+            {
+                "id": "contract",
+                "data": {
+                },
+                "name": "BONUS CONTRACT",
+                "used": false,
+                "price": 75,
+                "bought": false,
+                "description": "Activate before an objective. Completing it pays 50 extra coins."
+            }
+        ],
+        "team": "survivor",
+        "accel": false,
+        "coins": 180,
+        "phase": "hunt",
+        "events": [
+            {
+                "id": 1,
+                "data": {
+                },
+                "kind": "match_started"
+            },
+            {
+                "id": 2,
+                "data": {
+                },
+                "kind": "hunt_started"
+            },
+            {
+                "id": 3,
+                "data": {
+                    "hard": false
+                },
+                "kind": "objective_done"
+            },
+            {
+                "id": 4,
+                "data": {
+                    "hard": false
+                },
+                "kind": "objective_done"
+            },
+            {
+                "id": 5,
+                "data": {
+                    "hard": false
+                },
+                "kind": "objective_done"
+            }
+        ],
+        "gps_ok": true,
+        "radius": 100,
+        "status": "alive",
+        "ends_at": "2026-12-23T11:51:40.365375+02:00",
+        "hunt_at": "2026-12-23T11:36:40.365375+02:00",
+        "session": null,
+        "contract": false,
+        "progress": {
+            "done": 3,
+            "need": 6,
+            "hard_done": 0,
+            "need_hard": 2,
+            "extraction": false
+        },
+        "ble_token": "fbd5f03a-e013-4bef-bf75-25886070e42f",
+        "proximity": 2,
+        "team_list": [
+            {
+                "me": true,
+                "name": "Player_1",
+                "role": "Engineer",
+                "avatar": null,
+                "status": "active"
+            },
+            {
+                "me": false,
+                "name": "Player_3",
+                "role": null,
+                "avatar": null,
+                "status": "active"
+            },
+            {
+                "me": false,
+                "name": "Player_4",
+                "role": null,
+                "avatar": null,
+                "status": "active"
+            },
+            {
+                "me": false,
+                "name": "Player_5",
+                "role": null,
+                "avatar": null,
+                "status": "active"
+            },
+            {
+                "me": false,
+                "name": "Player_6",
+                "role": null,
+                "avatar": null,
+                "status": "active"
+            }
+        ],
+        "teammates": [
+            {
+                "lat": 45,
+                "lng": 25.000190597204575,
+                "name": "Player_3",
+                "range": "Nearby"
+            }
+        ],
+        "extraction": null,
+        "objectives": [
+            {
+                "id": "11bfbcac-e1da-488d-a103-2d2cc07b2b47",
+                "lat": 44.9998023715415,
+                "lng": 24.999529950576644,
+                "done": true,
+                "hard": false,
+                "kind": null,
+                "in_range": false,
+                "shielded": false,
+                "sabotaged_until": null
+            },
+            {
+                "id": "de24e187-bf85-4cb3-8121-e38beb7dc9dd",
+                "lat": 45.000071864894,
+                "lng": 24.999720511153683,
+                "done": true,
+                "hard": false,
+                "kind": null,
+                "in_range": false,
+                "shielded": false,
+                "sabotaged_until": null
+            },
+            {
+                "id": "f4859400-56bb-4038-8b10-b83f130acb79",
+                "lat": 44.99993711821775,
+                "lng": 25.00029219288479,
+                "done": true,
+                "hard": false,
+                "kind": null,
+                "in_range": false,
+                "shielded": false,
+                "sabotaged_until": null
+            },
+            {
+                "id": "9afb2646-49ee-4a3c-9e63-54087b67e836",
+                "lat": 45.00020661157025,
+                "lng": 24.999720511153683,
+                "done": false,
+                "hard": false,
+                "kind": null,
+                "in_range": false,
+                "shielded": false,
+                "sabotaged_until": null
+            },
+            {
+                "id": "480f49e0-1ee3-439c-bdf8-a4d2c1030c1f",
+                "lat": 44.99993711821775,
+                "lng": 25.000101632307754,
+                "done": false,
+                "hard": false,
+                "kind": null,
+                "in_range": false,
+                "shielded": false,
+                "sabotaged_until": null
+            },
+            {
+                "id": "5d08d036-4da8-4a6f-a7f1-bf84e91fdeb5",
+                "lat": 45.000071864894,
+                "lng": 25.00029219288479,
+                "done": false,
+                "hard": false,
+                "kind": null,
+                "in_range": false,
+                "shielded": false,
+                "sabotaged_until": null
+            },
+            {
+                "id": "2825a4cd-49e7-4c7a-be15-135750d006ad",
+                "lat": 45,
+                "lng": 25,
+                "done": false,
+                "hard": true,
+                "kind": null,
+                "in_range": true,
+                "shielded": false,
+                "sabotaged_until": null
+            },
+            {
+                "id": "04949468-fc3d-41f9-a4cb-7a44681f02c2",
+                "lat": 45.00020661157025,
+                "lng": 25.00029219288479,
+                "done": false,
+                "hard": true,
+                "kind": null,
+                "in_range": false,
+                "shielded": false,
+                "sabotaged_until": null
+            },
+            {
+                "id": "3e097d4a-5aba-46ec-89e5-f1c3979c2308",
+                "lat": 44.99993711821775,
+                "lng": 24.99991107173072,
+                "done": false,
+                "hard": true,
+                "kind": null,
+                "in_range": false,
+                "shielded": false,
+                "sabotaged_until": null
+            },
+            {
+                "id": "4e16e6ea-c86a-4cd7-aa8e-7a28c9cdcec6",
+                "lat": 44.99993711821775,
+                "lng": 24.999720511153683,
+                "done": false,
+                "hard": true,
+                "kind": null,
+                "in_range": false,
+                "shielded": false,
+                "sabotaged_until": null
+            }
+        ],
+        "restricted": false,
+        "send_still": 5,
+        "cloak_until": null,
+        "moved_early": false,
+        "send_moving": 2,
+        "outside_left": null,
+        "role_revealed": false,
+        "disrupted_until": null
+    },
+    "eliminated": {
+        "id": "e9018385-c45c-43d8-ab3f-a0d6684324b8",
+        "lat": 45,
+        "lng": 25,
+        "now": "2026-12-23T11:36:45.727576+02:00",
+        "role": {
+            "id": "survivor",
+            "name": "Survivor",
+            "ability": null,
+            "ready_at": null,
+            "description": "No special ability. Stay alive."
+        },
+        "team": "survivor",
+        "phase": "hunt",
+        "radius": 100,
+        "status": "eliminated",
+        "ends_at": "2026-12-23T11:51:40.365375+02:00",
+        "hunt_at": "2026-12-23T11:36:40.365375+02:00"
+    },
+    "extraction": {
+        "id": "e9018385-c45c-43d8-ab3f-a0d6684324b8",
+        "lat": 45,
+        "lng": 25,
+        "now": "2026-12-23T11:36:45.714554+02:00",
+        "role": {
+            "id": "engineer",
+            "name": "Engineer",
+            "ability": "REPAIR",
+            "ready_at": null,
+            "description": "Faster at circuits and gears. Can repair a sabotaged objective you are standing at."
+        },
+        "shop": [
+            {
+                "id": "cloak",
+                "data": {
+                },
+                "name": "CLOAK",
+                "used": false,
+                "price": 100,
+                "bought": true,
+                "description": "Hides your digital activity from Killers for 45 seconds. You are still visible in person."
+            },
+            {
+                "id": "decoy",
+                "data": {
+                },
+                "name": "DECOY",
+                "used": false,
+                "price": 100,
+                "bought": false,
+                "description": "Place it, then trigger false digital activity from anywhere within 3 minutes."
+            },
+            {
+                "id": "radio_reset",
+                "data": {
+                },
+                "name": "RADIO RESET",
+                "used": false,
+                "price": 100,
+                "bought": false,
+                "description": "Clears the radio disruption that is active now."
+            },
+            {
+                "id": "override",
+                "data": {
+                },
+                "name": "OVERRIDE",
+                "used": false,
+                "price": 75,
+                "bought": false,
+                "description": "Clears an active sabotage from one objective."
+            },
+            {
+                "id": "accelerator",
+                "data": {
+                },
+                "name": "OBJECTIVE ACCELERATOR",
+                "used": false,
+                "price": 100,
+                "bought": false,
+                "description": "Your next objective takes half the time."
+            },
+            {
+                "id": "route_planner",
+                "data": {
+                },
+                "name": "ROUTE PLANNER",
+                "used": false,
+                "price": 50,
+                "bought": false,
+                "description": "Suggests a public walking route to an objective."
+            },
+            {
+                "id": "last_chance",
+                "data": {
+                },
+                "name": "LAST CHANCE",
+                "used": false,
+                "price": 300,
+                "bought": true,
+                "description": "Cancels one valid tag against you, then it is gone."
+            },
+            {
+                "id": "relocator",
+                "data": {
+                },
+                "name": "OBJECTIVE RELOCATOR",
+                "used": false,
+                "price": 150,
+                "bought": false,
+                "description": "Moves one unfinished objective to another safe spot."
+            },
+            {
+                "id": "emergency",
+                "data": {
+                },
+                "name": "EMERGENCY TRANSMISSION",
+                "used": false,
+                "price": 150,
+                "bought": false,
+                "description": "Sends one short message to your team during radio disruption, without a ping."
+            },
+            {
+                "id": "contract",
+                "data": {
+                },
+                "name": "BONUS CONTRACT",
+                "used": false,
+                "price": 75,
+                "bought": false,
+                "description": "Activate before an objective. Completing it pays 50 extra coins."
+            }
+        ],
+        "team": "survivor",
+        "accel": false,
+        "coins": 580,
+        "phase": "hunt",
+        "events": [
+            {
+                "id": 1,
+                "data": {
+                },
+                "kind": "match_started"
+            },
+            {
+                "id": 2,
+                "data": {
+                },
+                "kind": "hunt_started"
+            },
+            {
+                "id": 3,
+                "data": {
+                    "hard": false
+                },
+                "kind": "objective_done"
+            },
+            {
+                "id": 4,
+                "data": {
+                    "hard": false
+                },
+                "kind": "objective_done"
+            },
+            {
+                "id": 5,
+                "data": {
+                    "hard": false
+                },
+                "kind": "objective_done"
+            },
+            {
+                "id": 6,
+                "data": {
+                    "hard": true
+                },
+                "kind": "objective_done"
+            },
+            {
+                "id": 7,
+                "data": {
+                    "hard": true
+                },
+                "kind": "objective_done"
+            },
+            {
+                "id": 8,
+                "data": {
+                    "hard": true
+                },
+                "kind": "objective_done"
+            },
+            {
+                "id": 9,
+                "data": {
+                },
+                "kind": "extraction_active"
+            },
+            {
+                "id": 10,
+                "data": {
+                    "hard": true
+                },
+                "kind": "objective_done"
+            }
+        ],
+        "gps_ok": true,
+        "radius": 100,
+        "status": "alive",
+        "ends_at": "2026-12-23T11:51:40.365375+02:00",
+        "hunt_at": "2026-12-23T11:36:40.365375+02:00",
+        "session": null,
+        "contract": false,
+        "progress": {
+            "done": 7,
+            "need": 6,
+            "hard_done": 4,
+            "need_hard": 2,
+            "extraction": true
+        },
+        "ble_token": "fbd5f03a-e013-4bef-bf75-25886070e42f",
+        "proximity": 3,
+        "team_list": [
+            {
+                "me": true,
+                "name": "Player_1",
+                "role": "Engineer",
+                "avatar": null,
+                "status": "active"
+            },
+            {
+                "me": false,
+                "name": "Player_3",
+                "role": null,
+                "avatar": null,
+                "status": "active"
+            },
+            {
+                "me": false,
+                "name": "Player_4",
+                "role": null,
+                "avatar": null,
+                "status": "active"
+            },
+            {
+                "me": false,
+                "name": "Player_5",
+                "role": null,
+                "avatar": null,
+                "status": "active"
+            },
+            {
+                "me": false,
+                "name": "Player_6",
+                "role": null,
+                "avatar": null,
+                "status": "active"
+            }
+        ],
+        "teammates": [
+            {
+                "lat": 45,
+                "lng": 25.000190597204575,
+                "name": "Player_3",
+                "range": "Nearby"
+            }
+        ],
+        "extraction": {
+            "lat": 45.00020661157025,
+            "lng": 25.000101632307754,
+            "radius": 8,
+            "holding": true
+        },
+        "objectives": [
+            {
+                "id": "11bfbcac-e1da-488d-a103-2d2cc07b2b47",
+                "lat": 44.9998023715415,
+                "lng": 24.999529950576644,
+                "done": true,
+                "hard": false,
+                "kind": null,
+                "in_range": false,
+                "shielded": false,
+                "sabotaged_until": null
+            },
+            {
+                "id": "de24e187-bf85-4cb3-8121-e38beb7dc9dd",
+                "lat": 45.000071864894,
+                "lng": 24.999720511153683,
+                "done": true,
+                "hard": false,
+                "kind": null,
+                "in_range": false,
+                "shielded": false,
+                "sabotaged_until": null
+            },
+            {
+                "id": "f4859400-56bb-4038-8b10-b83f130acb79",
+                "lat": 44.99993711821775,
+                "lng": 25.00029219288479,
+                "done": true,
+                "hard": false,
+                "kind": null,
+                "in_range": false,
+                "shielded": false,
+                "sabotaged_until": null
+            },
+            {
+                "id": "9afb2646-49ee-4a3c-9e63-54087b67e836",
+                "lat": 45.00020661157025,
+                "lng": 24.999720511153683,
+                "done": false,
+                "hard": false,
+                "kind": null,
+                "in_range": false,
+                "shielded": false,
+                "sabotaged_until": null
+            },
+            {
+                "id": "480f49e0-1ee3-439c-bdf8-a4d2c1030c1f",
+                "lat": 44.99993711821775,
+                "lng": 25.000101632307754,
+                "done": false,
+                "hard": false,
+                "kind": null,
+                "in_range": false,
+                "shielded": false,
+                "sabotaged_until": null
+            },
+            {
+                "id": "5d08d036-4da8-4a6f-a7f1-bf84e91fdeb5",
+                "lat": 45.000071864894,
+                "lng": 25.00029219288479,
+                "done": false,
+                "hard": false,
+                "kind": null,
+                "in_range": false,
+                "shielded": false,
+                "sabotaged_until": null
+            },
+            {
+                "id": "2825a4cd-49e7-4c7a-be15-135750d006ad",
+                "lat": 45,
+                "lng": 25,
+                "done": true,
+                "hard": true,
+                "kind": null,
+                "in_range": false,
+                "shielded": false,
+                "sabotaged_until": null
+            },
+            {
+                "id": "04949468-fc3d-41f9-a4cb-7a44681f02c2",
+                "lat": 45.00020661157025,
+                "lng": 25.00029219288479,
+                "done": true,
+                "hard": true,
+                "kind": null,
+                "in_range": false,
+                "shielded": false,
+                "sabotaged_until": null
+            },
+            {
+                "id": "3e097d4a-5aba-46ec-89e5-f1c3979c2308",
+                "lat": 44.99993711821775,
+                "lng": 24.99991107173072,
+                "done": true,
+                "hard": true,
+                "kind": null,
+                "in_range": false,
+                "shielded": false,
+                "sabotaged_until": null
+            },
+            {
+                "id": "4e16e6ea-c86a-4cd7-aa8e-7a28c9cdcec6",
+                "lat": 44.99993711821775,
+                "lng": 24.999720511153683,
+                "done": true,
+                "hard": true,
+                "kind": null,
+                "in_range": false,
+                "shielded": false,
+                "sabotaged_until": null
+            }
+        ],
+        "restricted": false,
+        "send_still": 5,
+        "cloak_until": null,
+        "moved_early": false,
+        "send_moving": 2,
+        "outside_left": null,
+        "role_revealed": false,
+        "disrupted_until": null
+    },
+    "my_profile": {
+        "id": "00000000-0000-4000-8000-000000000001",
+        "badge": null,
+        "coins": 655,
+        "frame": null,
+        "level": {
+            "xp": 150,
+            "level": 2,
+            "total": 650,
+            "needed": 500
+        },
+        "party": "38fa932e-c580-4702-85e6-b61a03167c50",
+        "roles": [
+            {
+                "won": 1,
+                "name": "Engineer",
+                "team": "survivor",
+                "played": 1
+            }
+        ],
+        "stats": {
+            "tags": 0,
+            "escapes": 1,
+            "matches": 1,
+            "eliminated": 0,
+            "objectives": 7,
+            "killer_wins": 0,
+            "clean_escapes": 1,
+            "survivor_wins": 1,
+            "hard_objectives": 4,
+            "survival_seconds": 5,
+            "survivor_matches": 1
+        },
+        "title": null,
+        "avatar": null,
+        "history": [
+            {
+                "id": "e9018385-c45c-43d8-ab3f-a0d6684324b8",
+                "xp": 650,
+                "role": "Engineer",
+                "tags": 0,
+                "team": "survivor",
+                "coins": 625,
+                "status": "escaped",
+                "winner": "survivor",
+                "ended_at": "2026-12-23T11:36:40.365375+02:00",
+                "objectives": 7
+            }
+        ],
+        "username": "Player_1",
+        "cosmetics": [
+            {
+                "id": "badge_first",
+                "kind": "badge",
+                "name": "First Blood Moon",
+                "color": "#E1263C",
+                "level": null,
+                "owned": true,
+                "price": null,
+                "equipped": false
+            },
+            {
+                "id": "badge_hard",
+                "kind": "badge",
+                "name": "Hard Wired",
+                "color": "#E0B04A",
+                "level": null,
+                "owned": true,
+                "price": null,
+                "equipped": false
+            },
+            {
+                "id": "badge_lvl10",
+                "kind": "badge",
+                "name": "Level 10",
+                "color": "#A855F7",
+                "level": null,
+                "owned": false,
+                "price": null,
+                "equipped": false
+            },
+            {
+                "id": "badge_lvl25",
+                "kind": "badge",
+                "name": "Level 25",
+                "color": "#E0B04A",
+                "level": null,
+                "owned": false,
+                "price": null,
+                "equipped": false
+            },
+            {
+                "id": "badge_pack",
+                "kind": "badge",
+                "name": "Pack Leader",
+                "color": "#E1263C",
+                "level": null,
+                "owned": false,
+                "price": null,
+                "equipped": false
+            },
+            {
+                "id": "badge_roles",
+                "kind": "badge",
+                "name": "Many Faces",
+                "color": "#5FC9B8",
+                "level": null,
+                "owned": false,
+                "price": null,
+                "equipped": false
+            },
+            {
+                "id": "badge_ten",
+                "kind": "badge",
+                "name": "Regular",
+                "color": "#9AA3B2",
+                "level": null,
+                "owned": false,
+                "price": null,
+                "equipped": false
+            },
+            {
+                "id": "badge_worker",
+                "kind": "badge",
+                "name": "Operator",
+                "color": "#A855F7",
+                "level": null,
+                "owned": true,
+                "price": null,
+                "equipped": false
+            },
+            {
+                "id": "frame_steel",
+                "kind": "frame",
+                "name": "Steel",
+                "color": "#9AA3B2",
+                "level": 5,
+                "owned": false,
+                "price": null,
+                "equipped": false
+            },
+            {
+                "id": "frame_crimson",
+                "kind": "frame",
+                "name": "Crimson",
+                "color": "#8D225D",
+                "level": 15,
+                "owned": false,
+                "price": null,
+                "equipped": false
+            },
+            {
+                "id": "frame_gold",
+                "kind": "frame",
+                "name": "Gold",
+                "color": "#E0B04A",
+                "level": 30,
+                "owned": false,
+                "price": null,
+                "equipped": false
+            },
+            {
+                "id": "frame_ember",
+                "kind": "frame",
+                "name": "Ember",
+                "color": "#E1263C",
+                "level": null,
+                "owned": false,
+                "price": 300,
+                "equipped": false
+            },
+            {
+                "id": "frame_violet",
+                "kind": "frame",
+                "name": "Violet",
+                "color": "#A855F7",
+                "level": null,
+                "owned": false,
+                "price": 300,
+                "equipped": false
+            },
+            {
+                "id": "title_rookie",
+                "kind": "title",
+                "name": "Rookie",
+                "color": null,
+                "level": 2,
+                "owned": true,
+                "price": null,
+                "equipped": false
+            },
+            {
+                "id": "title_veteran",
+                "kind": "title",
+                "name": "Veteran",
+                "color": null,
+                "level": 20,
+                "owned": false,
+                "price": null,
+                "equipped": false
+            },
+            {
+                "id": "title_apex",
+                "kind": "title",
+                "name": "Apex",
+                "color": null,
+                "level": 50,
+                "owned": false,
+                "price": null,
+                "equipped": false
+            },
+            {
+                "id": "title_nightwalker",
+                "kind": "title",
+                "name": "Nightwalker",
+                "color": null,
+                "level": null,
+                "owned": false,
+                "price": 500,
+                "equipped": false
+            },
+            {
+                "id": "title_clutch",
+                "kind": "title",
+                "name": "Last Second",
+                "color": null,
+                "level": null,
+                "owned": false,
+                "price": null,
+                "equipped": false
+            },
+            {
+                "id": "title_escapist",
+                "kind": "title",
+                "name": "Escapist",
+                "color": null,
+                "level": null,
+                "owned": true,
+                "price": null,
+                "equipped": false
+            },
+            {
+                "id": "title_hunter",
+                "kind": "title",
+                "name": "The Hunter",
+                "color": null,
+                "level": null,
+                "owned": false,
+                "price": null,
+                "equipped": false
+            },
+            {
+                "id": "title_untouched",
+                "kind": "title",
+                "name": "Untouched",
+                "color": null,
+                "level": null,
+                "owned": true,
+                "price": null,
+                "equipped": false
+            }
+        ],
+        "achievements": [
+            {
+                "at": "2026-12-23T11:36:45.750996+02:00",
+                "id": "first_match",
+                "name": "Into the Dark",
+                "description": "Finish your first match"
+            },
+            {
+                "at": "2026-12-23T11:36:45.751899+02:00",
+                "id": "first_escape",
+                "name": "Way Out",
+                "description": "Escape as a Survivor"
+            },
+            {
+                "at": null,
+                "id": "first_killer_win",
+                "name": "No One Left",
+                "description": "Win as a Killer"
+            },
+            {
+                "at": "2026-12-23T11:36:45.752121+02:00",
+                "id": "clean_escape",
+                "name": "Never Touched",
+                "description": "Escape without a valid tag landing on you"
+            },
+            {
+                "at": "2026-12-23T11:36:45.752342+02:00",
+                "id": "busy",
+                "name": "Busy Hands",
+                "description": "Complete 3 objectives in one match"
+            },
+            {
+                "at": "2026-12-23T11:36:45.752775+02:00",
+                "id": "hard_one",
+                "name": "Hard Wired",
+                "description": "Complete a hard objective"
+            },
+            {
+                "at": null,
+                "id": "many_faces",
+                "name": "Many Faces",
+                "description": "Win with 5 different roles"
+            },
+            {
+                "at": null,
+                "id": "pack",
+                "name": "Pack Leader",
+                "description": "Tag 3 Survivors in one match"
+            },
+            {
+                "at": null,
+                "id": "clutch",
+                "name": "Last Second",
+                "description": "Win with under 60 seconds left"
+            },
+            {
+                "at": null,
+                "id": "ten",
+                "name": "Regular",
+                "description": "Finish 10 matches"
+            },
+            {
+                "at": null,
+                "id": "lvl10",
+                "name": "Level 10",
+                "description": "Reach account level 10"
+            },
+            {
+                "at": null,
+                "id": "lvl25",
+                "name": "Level 25",
+                "description": "Reach account level 25"
+            }
+        ],
+        "active_match": null,
+        "safety_accepted": true
+    },
+    "party_guest": {
+        "lat": 45,
+        "lng": 25,
+        "max": 15,
+        "min": 4,
+        "code": "2N8BCG",
+        "host": "00000000-0000-4000-8000-000000000001",
+        "match": null,
+        "party": "38fa932e-c580-4702-85e6-b61a03167c50",
+        "points": [
+        ],
+        "radius": 100,
+        "is_host": false,
+        "members": [
+            {
+                "id": "00000000-0000-4000-8000-000000000001",
+                "host": true,
+                "frame": null,
+                "level": 1,
+                "ready": true,
+                "title": null,
+                "avatar": null,
+                "username": "Player_1"
+            },
+            {
+                "id": "00000000-0000-4000-8000-000000000002",
+                "host": false,
+                "frame": null,
+                "level": 1,
+                "ready": true,
+                "title": null,
+                "avatar": null,
+                "username": "Player_2"
+            },
+            {
+                "id": "00000000-0000-4000-8000-000000000003",
+                "host": false,
+                "frame": null,
+                "level": 1,
+                "ready": true,
+                "title": null,
+                "avatar": null,
+                "username": "Player_3"
+            },
+            {
+                "id": "00000000-0000-4000-8000-000000000004",
+                "host": false,
+                "frame": null,
+                "level": 1,
+                "ready": true,
+                "title": null,
+                "avatar": null,
+                "username": "Player_4"
+            },
+            {
+                "id": "00000000-0000-4000-8000-000000000005",
+                "host": false,
+                "frame": null,
+                "level": 1,
+                "ready": true,
+                "title": null,
+                "avatar": null,
+                "username": "Player_5"
+            },
+            {
+                "id": "00000000-0000-4000-8000-000000000006",
+                "host": false,
+                "frame": null,
+                "level": 1,
+                "ready": true,
+                "title": null,
+                "avatar": null,
+                "username": "Player_6"
+            }
+        ],
+        "points_ready": 24,
+        "points_needed": 14
+    },
+    "party_state": {
+        "lat": 45,
+        "lng": 25,
+        "max": 15,
+        "min": 4,
+        "code": "2N8BCG",
+        "host": "00000000-0000-4000-8000-000000000001",
+        "match": null,
+        "party": "38fa932e-c580-4702-85e6-b61a03167c50",
+        "points": [
+            {
+                "id": 1,
+                "on": true,
+                "lat": 44.9998023715415,
+                "lng": 24.999529950576644
+            },
+            {
+                "id": 2,
+                "on": true,
+                "lat": 44.9998023715415,
+                "lng": 24.999720511153683
+            },
+            {
+                "id": 3,
+                "on": true,
+                "lat": 44.9998023715415,
+                "lng": 24.99991107173072
+            },
+            {
+                "id": 4,
+                "on": true,
+                "lat": 44.9998023715415,
+                "lng": 25.000101632307754
+            },
+            {
+                "id": 5,
+                "on": true,
+                "lat": 44.9998023715415,
+                "lng": 25.00029219288479
+            },
+            {
+                "id": 6,
+                "on": true,
+                "lat": 44.9998023715415,
+                "lng": 25.000482753461824
+            },
+            {
+                "id": 7,
+                "on": true,
+                "lat": 44.99993711821775,
+                "lng": 24.999529950576644
+            },
+            {
+                "id": 8,
+                "on": true,
+                "lat": 44.99993711821775,
+                "lng": 24.999720511153683
+            },
+            {
+                "id": 9,
+                "on": true,
+                "lat": 44.99993711821775,
+                "lng": 24.99991107173072
+            },
+            {
+                "id": 10,
+                "on": true,
+                "lat": 44.99993711821775,
+                "lng": 25.000101632307754
+            },
+            {
+                "id": 11,
+                "on": true,
+                "lat": 44.99993711821775,
+                "lng": 25.00029219288479
+            },
+            {
+                "id": 12,
+                "on": true,
+                "lat": 44.99993711821775,
+                "lng": 25.000482753461824
+            },
+            {
+                "id": 13,
+                "on": true,
+                "lat": 45.000071864894,
+                "lng": 24.999529950576644
+            },
+            {
+                "id": 14,
+                "on": true,
+                "lat": 45.000071864894,
+                "lng": 24.999720511153683
+            },
+            {
+                "id": 15,
+                "on": true,
+                "lat": 45.000071864894,
+                "lng": 24.99991107173072
+            },
+            {
+                "id": 16,
+                "on": true,
+                "lat": 45.000071864894,
+                "lng": 25.000101632307754
+            },
+            {
+                "id": 17,
+                "on": true,
+                "lat": 45.000071864894,
+                "lng": 25.00029219288479
+            },
+            {
+                "id": 18,
+                "on": true,
+                "lat": 45.000071864894,
+                "lng": 25.000482753461824
+            },
+            {
+                "id": 19,
+                "on": true,
+                "lat": 45.00020661157025,
+                "lng": 24.999529950576644
+            },
+            {
+                "id": 20,
+                "on": true,
+                "lat": 45.00020661157025,
+                "lng": 24.999720511153683
+            },
+            {
+                "id": 21,
+                "on": true,
+                "lat": 45.00020661157025,
+                "lng": 24.99991107173072
+            },
+            {
+                "id": 22,
+                "on": true,
+                "lat": 45.00020661157025,
+                "lng": 25.000101632307754
+            },
+            {
+                "id": 23,
+                "on": true,
+                "lat": 45.00020661157025,
+                "lng": 25.00029219288479
+            },
+            {
+                "id": 24,
+                "on": true,
+                "lat": 45.00020661157025,
+                "lng": 25.000482753461824
+            }
+        ],
+        "radius": 100,
+        "is_host": true,
+        "members": [
+            {
+                "id": "00000000-0000-4000-8000-000000000001",
+                "host": true,
+                "frame": null,
+                "level": 1,
+                "ready": true,
+                "title": null,
+                "avatar": null,
+                "username": "Player_1"
+            },
+            {
+                "id": "00000000-0000-4000-8000-000000000002",
+                "host": false,
+                "frame": null,
+                "level": 1,
+                "ready": true,
+                "title": null,
+                "avatar": null,
+                "username": "Player_2"
+            },
+            {
+                "id": "00000000-0000-4000-8000-000000000003",
+                "host": false,
+                "frame": null,
+                "level": 1,
+                "ready": true,
+                "title": null,
+                "avatar": null,
+                "username": "Player_3"
+            },
+            {
+                "id": "00000000-0000-4000-8000-000000000004",
+                "host": false,
+                "frame": null,
+                "level": 1,
+                "ready": true,
+                "title": null,
+                "avatar": null,
+                "username": "Player_4"
+            },
+            {
+                "id": "00000000-0000-4000-8000-000000000005",
+                "host": false,
+                "frame": null,
+                "level": 1,
+                "ready": true,
+                "title": null,
+                "avatar": null,
+                "username": "Player_5"
+            },
+            {
+                "id": "00000000-0000-4000-8000-000000000006",
+                "host": false,
+                "frame": null,
+                "level": 1,
+                "ready": true,
+                "title": null,
+                "avatar": null,
+                "username": "Player_6"
+            }
+        ],
+        "points_ready": 24,
+        "points_needed": 14
+    },
+    "match_results": {
+        "xp": 650,
+        "hard": 4,
+        "role": "Engineer",
+        "tags": 0,
+        "team": "survivor",
+        "coins": 625,
+        "level": {
+            "xp": 150,
+            "level": 2,
+            "total": 650,
+            "needed": 500
+        },
+        "status": "escaped",
+        "winner": "survivor",
+        "duration": 900,
+        "survival": 5,
+        "objectives": 7,
+        "team_stats": {
+            "escaped": 1,
+            "killers": 1,
+            "survivors": 5,
+            "eliminated": 1,
+            "objectives": 7
+        },
+        "achievements": [
+            {
+                "name": "Into the Dark",
+                "description": "Finish your first match"
+            },
+            {
+                "name": "Way Out",
+                "description": "Escape as a Survivor"
+            },
+            {
+                "name": "Never Touched",
+                "description": "Escape without a valid tag landing on you"
+            },
+            {
+                "name": "Busy Hands",
+                "description": "Complete 3 objectives in one match"
+            },
+            {
+                "name": "Hard Wired",
+                "description": "Complete a hard objective"
+            }
+        ],
+        "level_before": 1
+    }
+}

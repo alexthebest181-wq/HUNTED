@@ -1,0 +1,82 @@
+-- All balancing values. Change them with: update game.config set value='…' where key='…';
+insert into game.config(key,value,note) values
+('min_players','4','Lobby minimum'),('max_players','15','Lobby maximum'),
+('killer_counts','[[6,1],[12,2],[15,3]]','[up to N players, killers]'),
+('prep_seconds','180','Preparation phase'),('hunt_seconds','900','Hunt phase'),
+('radius_min','30','Custom radius lower limit, metres'),('radius_max','2000','Custom radius upper limit, metres'),
+('normal_objectives','6',''),('hard_objectives','4',''),('killer_objectives','3',''),
+('need_total','6','Objectives needed for extraction'),('need_hard','2','Of which hard'),
+('normal_coins','50',''),('hard_coins','100',''),('killer_coins','50',''),
+('participation_coins','25','Proposal: awarded for completing a match'),('win_coins','50','Proposal: awarded to the winning team'),
+('contract_bonus','50','Bonus Contract'),('scavenger_bonus','15','Extra coins per objective for the Scavenger'),
+('xp_match','100',''),('xp_normal','50',''),('xp_hard','100',''),('xp_escape','100',''),('xp_survive','100',''),
+('xp_tag','50',''),('xp_killer_objective','50',''),('xp_killer_win','100',''),
+('levels','[[5,500],[10,750],[20,1000],[30,1500],[50,2000],[null,2500]]','[up to level, XP for each]'),
+('objective_radius','5','Metres'),('gps_tolerance_max','3','Extra metres allowed for reported GPS error on objectives'),
+('normal_seconds','15','Minimum time in range'),('hard_seconds','25','Minimum time in range'),
+('role_speed','0.6','Time factor for Engineer/Locksmith specialities'),('accelerator_speed','0.5',''),
+('sabotage_seconds','30',''),('sabotage_objective_cooldown','60',''),('sabotage_killer_cooldown','60',''),
+('extraction_radius','8','Metres'),('extraction_seconds','15','Uninterrupted'),
+('tag_distance','2','Intended tag distance, metres'),('tag_gps_allowance_max','4','Extra metres for combined GPS error; calibrate in field tests'),
+('tag_ble_distance','10','Max GPS metres when Bluetooth confirms closeness'),('tag_ble_rssi','-65','Minimum signal, dBm'),
+('tag_cooldown','3','Seconds between attempts'),
+('fix_max_age','10','Seconds before a location is stale'),('fix_max_acc','35','Worst usable accuracy, metres'),
+('max_speed','12','Metres per second before a fix is doubted'),
+('boundary_grace','15','Seconds to return'),('boundary_hits','3','Consecutive outside fixes before warning'),
+('teammate_radius','30','Metres'),('proximity_levels','[40,25,12]','Metres for warning levels 1,2,3'),
+('trace_delay','45','Seconds before Killers see digital activity'),('trace_life','90','Seconds it stays visible'),
+('disconnect_seconds','20',''),('abandon_seconds','180','Disconnected this long counts as out'),
+('cloak_seconds','45',''),('decoy_seconds','180',''),
+('send_interval_moving','2','GPS upload seconds while moving'),('send_interval_still','5','GPS upload seconds while still');
+
+insert into game.items(id,name,description,price,sort) values
+('cloak','CLOAK','Hides your digital activity from Killers for 45 seconds. You are still visible in person.',100,1),
+('decoy','DECOY','Place it, then trigger false digital activity from anywhere within 3 minutes.',100,2),
+('radio_reset','RADIO RESET','Clears the radio disruption that is active now.',100,3),
+('override','OVERRIDE','Clears an active sabotage from one objective.',75,4),
+('accelerator','OBJECTIVE ACCELERATOR','Your next objective takes half the time.',100,5),
+('route_planner','ROUTE PLANNER','Suggests a public walking route to an objective.',50,6),
+('last_chance','LAST CHANCE','Cancels one valid tag against you, then it is gone.',300,7),
+('relocator','OBJECTIVE RELOCATOR','Moves one unfinished objective to another safe spot.',150,8),
+('emergency','EMERGENCY TRANSMISSION','Sends one short message to your team during radio disruption, without a ping.',150,9),
+('contract','BONUS CONTRACT','Activate before an objective. Completing it pays 50 extra coins.',75,10);
+
+insert into game.roles(id,team,name,description,ability,cooldown,duration) values
+('ghost','survivor','Ghost','Your digital activity is much vaguer to Killers.',null,0,0),
+('engineer','survivor','Engineer','Faster at circuits and gears. Can repair a sabotaged objective you are standing at.','REPAIR',30,0),
+('strategist','survivor','Strategist','Sees each objective''s type. Can ask for the best next objective.','ADVISE',45,0),
+('photographer','survivor','Photographer','Your preparation photos point Killers to the wrong place.',null,0,0),
+('hacker','survivor','Hacker','Shield one objective from sabotage.','SHIELD',150,60),
+('scavenger','survivor','Scavenger','Earns extra coins from every objective.',null,0,0),
+('locksmith','survivor','Locksmith','Faster at containers and security codes.',null,0,0),
+('survivor','survivor','Survivor','No special ability. Stay alive.',null,0,0),
+('phantom','killer','Phantom','Silence your proximity warning for a short time.','VANISH',120,20),
+('tracker','killer','Tracker','Clue boxes give you twice the historical information.',null,0,0),
+('disrupter','killer','Communication Disrupter','Disrupt Survivor radio for 30 seconds.','DISRUPT',120,30),
+('killer','killer','Killer','No special ability. Find them.',null,0,0);
+
+insert into game.cosmetics(id,kind,name,price,level_required,color) values
+('frame_ember','frame','Ember',300,null,'#E1263C'),('frame_violet','frame','Violet',300,null,'#A855F7'),
+('frame_steel','frame','Steel',null,5,'#9AA3B2'),('frame_crimson','frame','Crimson',null,15,'#8D225D'),('frame_gold','frame','Gold',null,30,'#E0B04A'),
+('title_rookie','title','Rookie',null,2,null),('title_nightwalker','title','Nightwalker',500,null,null),
+('title_veteran','title','Veteran',null,20,null),('title_apex','title','Apex',null,50,null),
+('title_escapist','title','Escapist',null,null,null),('title_hunter','title','The Hunter',null,null,null),
+('title_untouched','title','Untouched',null,null,null),('title_clutch','title','Last Second',null,null,null),
+('badge_first','badge','First Blood Moon',null,null,'#E1263C'),('badge_worker','badge','Operator',null,null,'#A855F7'),
+('badge_hard','badge','Hard Wired',null,null,'#E0B04A'),('badge_roles','badge','Many Faces',null,null,'#5FC9B8'),
+('badge_pack','badge','Pack Leader',null,null,'#E1263C'),('badge_ten','badge','Regular',null,null,'#9AA3B2'),
+('badge_lvl10','badge','Level 10',null,null,'#A855F7'),('badge_lvl25','badge','Level 25',null,null,'#E0B04A');
+
+insert into game.achievements(id,name,description,metric,threshold,cosmetic_id,sort) values
+('first_match','Into the Dark','Finish your first match','matches',1,'badge_first',1),
+('first_escape','Way Out','Escape as a Survivor','escapes',1,'title_escapist',2),
+('first_killer_win','No One Left','Win as a Killer','killer_wins',1,'title_hunter',3),
+('clean_escape','Never Touched','Escape without a valid tag landing on you','clean_escapes',1,'title_untouched',4),
+('busy','Busy Hands','Complete 3 objectives in one match','match_objectives',3,'badge_worker',5),
+('hard_one','Hard Wired','Complete a hard objective','hard_objectives',1,'badge_hard',6),
+('many_faces','Many Faces','Win with 5 different roles','roles_won',5,'badge_roles',7),
+('pack','Pack Leader','Tag 3 Survivors in one match','match_tags',3,'badge_pack',8),
+('clutch','Last Second','Win with under 60 seconds left','clutch',1,'title_clutch',9),
+('ten','Regular','Finish 10 matches','matches',10,'badge_ten',10),
+('lvl10','Level 10','Reach account level 10','level',10,'badge_lvl10',11),
+('lvl25','Level 25','Reach account level 25','level',25,'badge_lvl25',12);

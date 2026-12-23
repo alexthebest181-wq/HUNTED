@@ -1,0 +1,30 @@
+project_id = "hunted"
+
+[api]
+schemas = ["public"]
+
+[auth]
+minimum_password_length = 8
+
+[auth.email]
+enable_signup = true
+enable_confirmations = true
+
+# Players type the code from the email, so both templates must show {{ .Token }}.
+[auth.email.template.confirmation]
+subject = "Your HUNTED code"
+content_path = "./supabase/templates/code.html"
+
+[auth.email.template.recovery]
+subject = "Reset your HUNTED password"
+content_path = "./supabase/templates/code.html"
+
+# Sign-in is checked inside each function, against Supabase Auth.
+[functions.safe-points]
+verify_jwt = false
+[functions.radio]
+verify_jwt = false
+[functions.route]
+verify_jwt = false
+[functions.cleanup-photos]
+verify_jwt = false

@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 132" role="img" aria-label="HUNTED. Hide. Survive. Escape.">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#A855F7"/><stop offset="52%" stop-color="#8D225D"/><stop offset="100%" stop-color="#E1263C"/>
+    </linearGradient>
+  </defs>
+  <rect width="520" height="132" fill="#0B090E"/>
+  <g transform="translate(14 6)">
+    <path d="M50 112 C41 98 9 63 9 42 A41 41 0 1 1 91 42 C91 63 59 98 50 112Z" fill="url(#g)"/>
+    <circle cx="50" cy="42" r="21" fill="#0B090E"/>
+    <path d="M47.5 8h5v18h-5z M47.5 58h5v18h-5z M16 39.5h18v5h-18z M66 39.5h18v5h-18z" fill="#0B090E"/>
+    <path d="M50 33 L59 42 L50 51 L41 42Z" fill="#E1263C"/>
+  </g>
+  <!-- Wordmark drawn as outlines, so no font is needed -->
+  <g fill="none" stroke="#F4F0F6" stroke-width="10" stroke-linejoin="miter" stroke-miterlimit="8">
+    <path d="M137 28V84 M173 28V84 M137 56H173"/>
+    <path d="M197 28V71L205 79H225L233 71V28"/>
+    <path d="M257 84V28 M293 84V28"/>
+    <path d="M312 33H356 M334 33V84"/>
+    <path d="M416 33H380V79H416 M380 56H410"/>
+    <path d="M440 33H464L476 45V67L464 79H440Z"/>
+  </g>
+  <path d="M252 28H264L298 84H286Z" fill="#F4F0F6"/>
+  <path d="M132 94H481" stroke="#E1263C" stroke-width="2"/>
+  <text x="132" y="116" fill="#B9AFC0" font-family="Segoe UI, Roboto, Arial, sans-serif" font-size="14" font-weight="600" textLength="349">HIDE. SURVIVE. ESCAPE.</text>
+</svg>

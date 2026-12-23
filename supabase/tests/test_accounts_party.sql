@@ -1,0 +1,55 @@
+select t.users(16);
+do $$ declare p uuid; c text; j jsonb; begin
+  perform t.fails($q$insert into auth.users values(t.id(90),'x',$j${"username":"player_1"}$j$)$q$,'USERNAME_TAKEN','usernames are unique ignoring case');
+  perform t.fails($q$insert into auth.users values(t.id(90),'x',$j${"username":"a b"}$j$)$q$,'BAD_USERNAME','bad usernames are refused');
+  perform t.ok(not public.username_available('PLAYER_2') and public.username_available('Fresh'),'availability check');
+  perform t.ok((game.level_info(0)->>'level')='1' and (game.level_info(499)->>'level')='1' and (game.level_info(500)->>'level')='2','level 2 needs 500 XP');
+  perform t.ok((game.level_info(2500)->>'level')='6' and (game.level_info(3249)->>'level')='6' and (game.level_info(3250)->>'level')='7','level 6 needs 750 XP');
+  perform t.ok((game.level_info(6250)->>'level')='11' and (game.level_info(7250)->>'level')='12','level 11 needs 1000 XP');
+  perform t.ok((game.level_info(16250+15000+40000)->>'level')='51' and (game.level_info(71250)->>'needed')='2500','level 51 needs 2500 XP');
+  perform t.be(1); p := public.create_party(); select code into c from game.parties where id=p;
+  perform t.be(2); perform t.fails('select public.join_party(''ZZZZZZ'')','BAD_CODE','invalid party code');
+  perform t.ok(public.join_party(lower(c))=p,'join by code');
+  perform t.fails('select public.start_match()','HOST_ONLY','only the host starts');
+  perform t.fails('select public.kick_player(t.id(1))','HOST_ONLY','only the host removes players');
+  perform t.be(3); perform public.join_party(c); perform t.be(1);
+  perform t.fails('select public.start_match()','NEED_4_PLAYERS','three players cannot start');
+  perform public.kick_player(t.id(3)); perform t.be(3); j := public.party_state();
+  perform t.ok((j->>'removed')::boolean,'removed player is told'); perform t.fails(format('select public.join_party(%L)',c),'REMOVED_FROM_PARTY','removed player cannot rejoin');
+  for i in 4..16 loop perform t.be(i); perform public.join_party(c); end loop;
+  insert into auth.users values(t.id(17),'x','{"username":"Late"}'); perform t.be(17); perform t.fails(format('select public.join_party(%L)',c),'PARTY_FULL','sixteenth player refused');
+  perform t.be(1); perform t.fails('select public.start_match()','NOT_READY','everyone must be ready');
+  update game.party_members set ready=true; perform t.fails('select public.start_match()','NO_AREA','area needed');
+  perform t.fails('select public.set_area(45,25,5)','BAD_AREA','radius limits'); perform public.set_area(45,25,100);
+  perform t.fails('select public.start_match()','NEED_SAFE_POINTS','safe points needed');
+  perform t.fails('select public.add_safe_point(45.01,25)','BAD_AREA','safe point must be inside');
+  perform t.be(4); perform t.ok(jsonb_array_length(public.party_state()->'points')=0,'guests cannot see candidate points');
+  perform t.be(1); perform public.leave_party(); perform t.ok((select host_id from game.parties where id=p)=t.id(2),'host leaving hands over');
+  perform t.be(2); perform t.fails('select public.buy_cosmetic(''frame_ember'')','NOT_ENOUGH_COINS','cosmetic needs coins');
+  perform game.give_coins(t.id(2),400,'test',null,'test:1'); perform t.ok(not game.give_coins(t.id(2),400,'test',null,'test:1'),'same reward key pays once');
+  perform public.buy_cosmetic('frame_ember'); perform public.equip_cosmetic('frame_ember');
+  perform t.ok((public.my_profile()->>'coins')='100' and (public.my_profile()->>'frame')='frame_ember','cosmetic bought and equipped');
+  perform t.fails('select public.buy_cosmetic(''frame_ember'')','ALREADY_OWNED','cosmetic bought once'); perform t.fails('select public.buy_cosmetic(''frame_gold'')','NOT_FOR_SALE','level rewards not sold');
+  perform public.leave_party(); perform public.delete_account(); perform t.ok(not exists(select 1 from game.profiles where id=t.id(2)),'account deletion');
+end $$;
+-- What a phone can reach directly
+grant usage on schema t to authenticated;
+set role authenticated;
+select t.fails('select * from game.players','permission denied','phones cannot read game tables');
+select t.fails('select game.give_coins(t.id(1),1,''x'',null,''x'')','permission denied','phones cannot grant coins');
+select t.fails('select public.service_store_points(t.id(1),''[]'')','permission denied','phones cannot call service functions');
+select t.fails('update public.match_pulse set seq=1','permission denied','phones cannot write pulses');
+reset role;
+do $$ declare m uuid; k int; begin
+  delete from game.parties;
+  for i in 1..16 loop if i<>2 then update game.profiles set safety_accepted_at=now() where id=t.id(i); end if; end loop;
+  insert into auth.users values(t.id(2),'p2','{"username":"Player_2"}'); perform t.be(2); perform public.accept_safety();
+  foreach k in array array[4,6,7,12,13,15] loop
+    perform t.party(k); perform t.be(1); m := public.start_match();
+    perform t.ok((select count(*) from game.players where match_id=m and team='killer')=case when k<=6 then 1 when k<=12 then 2 else 3 end,k||' players: killer count');
+    perform t.ok(not exists(select 1 from game.players where match_id=m and role not in('survivor','killer') group by role having count(*)>1),k||' players: no duplicate special roles');
+    perform t.ok((select count(*) from game.players where match_id=m and role in('survivor','killer'))=greatest(0,k-7-case when k<=6 then 1 when k<=12 then 2 else 3 end),k||' players: spare players are standard');
+    perform t.fails('select public.kick_player(t.id(2))','MATCH_RUNNING',k||' players: no removal after start');
+    delete from game.matches; delete from game.parties; delete from game.rate;
+  end loop;
+end $$;

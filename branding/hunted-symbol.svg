@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 120" role="img" aria-label="HUNTED symbol">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#A855F7"/><stop offset="52%" stop-color="#8D225D"/><stop offset="100%" stop-color="#E1263C"/>
+    </linearGradient>
+  </defs>
+  <!-- Original pin silhouette, unchanged -->
+  <path d="M50 112 C41 98 9 63 9 42 A41 41 0 1 1 91 42 C91 63 59 98 50 112Z" fill="url(#g)"/>
+  <!-- Original eye, now a scope: four reticle cuts and a hunted target -->
+  <circle cx="50" cy="42" r="21" fill="#17121C"/>
+  <path d="M47.5 8h5v18h-5z M47.5 58h5v18h-5z M16 39.5h18v5h-18z M66 39.5h18v5h-18z" fill="#17121C"/>
+  <path d="M50 33 L59 42 L50 51 L41 42Z" fill="#E1263C"/>
+</svg>
