@@ -6,7 +6,7 @@ plugins {
 
 android {
     namespace = "com.huntedgame.hunted"
-    compileSdk = flutter.compileSdkVersion
+    compileSdk = maxOf(flutter.compileSdkVersion, 37) // the Bluetooth and permission plugins need 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
