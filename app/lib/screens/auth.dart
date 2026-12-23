@@ -1,6 +1,7 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../core/lang.dart';
 import '../core/brand.dart';
 import '../core/config.dart';
 import '../core/theme.dart';
@@ -28,9 +29,9 @@ class _ServerSetupState extends State<ServerSetup> {
         const SizedBox(height: 8),
         Text('This build has no server address yet. In Supabase, open Project Settings, then API, and copy the project URL and the publishable (anon) key. Everyone who plays together must use the same two values.', style: TextStyle(color: C.dim)),
         const SizedBox(height: 20),
-        TextField(controller: url, keyboardType: TextInputType.url, autocorrect: false, decoration: const InputDecoration(labelText: 'Project URL')),
+        TextField(controller: url, keyboardType: TextInputType.url, autocorrect: false, decoration: InputDecoration(labelText: tr('Project URL'))),
         const SizedBox(height: 12),
-        TextField(controller: key, autocorrect: false, decoration: const InputDecoration(labelText: 'Publishable key')),
+        TextField(controller: key, autocorrect: false, decoration: InputDecoration(labelText: tr('Publishable key'))),
         if (error != null) Padding(padding: const EdgeInsets.only(top: 12), child: Text(error!, style: const TextStyle(color: Color(0xFFFF6B7A)))),
         const SizedBox(height: 20),
         FilledButton(
@@ -125,14 +126,14 @@ class _AuthScreenState extends State<AuthScreen> {
       if (info != null) Padding(padding: const EdgeInsets.only(top: 8), child: Text(info!, style: TextStyle(color: C.dim))),
       const SizedBox(height: 16),
       if (mode == _Mode.register) ...[
-        TextField(controller: name, maxLength: 16, autofillHints: const [AutofillHints.newUsername], decoration: const InputDecoration(labelText: 'Username')),
+        TextField(controller: name, maxLength: 16, autofillHints: const [AutofillHints.newUsername], decoration: InputDecoration(labelText: tr('Username'))),
         const SizedBox(height: 4),
       ],
-      if (mode != _Mode.confirm && mode != _Mode.reset) TextField(controller: email, keyboardType: TextInputType.emailAddress, autofillHints: const [AutofillHints.email], decoration: const InputDecoration(labelText: 'Email')),
-      if (mode == _Mode.confirm || mode == _Mode.reset) TextField(controller: code, keyboardType: TextInputType.number, autofillHints: const [AutofillHints.oneTimeCode], decoration: const InputDecoration(labelText: 'Code from the email')),
+      if (mode != _Mode.confirm && mode != _Mode.reset) TextField(controller: email, keyboardType: TextInputType.emailAddress, autofillHints: const [AutofillHints.email], decoration: InputDecoration(labelText: tr('Email'))),
+      if (mode == _Mode.confirm || mode == _Mode.reset) TextField(controller: code, keyboardType: TextInputType.number, autofillHints: const [AutofillHints.oneTimeCode], decoration: InputDecoration(labelText: tr('Code from the email'))),
       if (mode != _Mode.forgot && mode != _Mode.confirm) ...[
         const SizedBox(height: 12),
-        TextField(controller: pass, obscureText: true, autofillHints: [mode == _Mode.login ? AutofillHints.password : AutofillHints.newPassword], decoration: InputDecoration(labelText: mode == _Mode.reset ? 'New password' : 'Password')),
+        TextField(controller: pass, obscureText: true, autofillHints: [mode == _Mode.login ? AutofillHints.password : AutofillHints.newPassword], decoration: InputDecoration(labelText: tr(mode == _Mode.reset ? 'New password' : 'Password'))),
       ],
       if (error != null) Padding(padding: const EdgeInsets.only(top: 12), child: Text(error!, style: const TextStyle(color: Color(0xFFFF6B7A)))),
       const SizedBox(height: 20),

@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:geolocator/geolocator.dart';
 
+import '../core/lang.dart';
 import '../core/settings.dart';
 
 enum GpsProblem { off, denied, blocked }
@@ -47,8 +48,8 @@ class LocationService extends ChangeNotifier {
         : AndroidSettings(
             accuracy: LocationAccuracy.best, intervalDuration: Duration(seconds: slow ? 4 : 1),
             foregroundNotificationConfig: _background
-                ? const ForegroundNotificationConfig(
-                    notificationTitle: 'HUNTED match running', notificationText: 'Your location is used until the match ends.',
+                ? ForegroundNotificationConfig(
+                    notificationTitle: tr('HUNTED match running'), notificationText: tr('Your location is used until the match ends.'),
                     setOngoing: true, enableWakeLock: true)
                 : null);
     _sub = Geolocator.getPositionStream(locationSettings: s).listen(_onFix, onError: (Object e) async {

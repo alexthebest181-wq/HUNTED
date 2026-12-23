@@ -1,6 +1,7 @@
 import 'package:image_picker/image_picker.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 
+import '../core/lang.dart';
 import '../core/theme.dart';
 import '../services/api.dart';
 import 'lobby.dart' show Avatar;
@@ -45,20 +46,20 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final ach = me['achievements'] as List, roles = me['roles'] as List, history = me['history'] as List;
     final sm = s['survivor_matches'] as int, km = (s['matches'] as int) - sm;
     final title = cosmetic(me, me['title']), badge = cosmetic(me, me['badge']);
-    Widget stat(String l, Object v) => Padding(padding: const EdgeInsets.symmetric(vertical: 7), child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [Text(l, style: TextStyle(color: C.dim)), Text('$v', style: const TextStyle(fontWeight: FontWeight.w800))]));
+    Widget stat(String l, Object v) => Padding(padding: const EdgeInsets.symmetric(vertical: 7), child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [Expanded(child: Text(l, style: TextStyle(color: C.dim))), const SizedBox(width: 12), Text('$v', style: const TextStyle(fontWeight: FontWeight.w800))]));
     Widget head(String t) => Padding(padding: const EdgeInsets.only(top: 28, bottom: 10), child: Text(t, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800)));
     String rate(Object w, int n) => n == 0 ? '0' : '$w (${((w as int) * 100 / n).round()}%)';
     return RefreshIndicator(
         onRefresh: widget.reload,
         child: ListView(padding: const EdgeInsets.all(20), children: [
           Row(children: [
-            Semantics(button: true, label: 'Change profile picture', child: GestureDetector(onTap: busy ? null : _picture, child: Stack(children: [
+            Semantics(button: true, label: tr('Change profile picture'), child: GestureDetector(onTap: busy ? null : _picture, child: Stack(children: [
               Avatar(me['avatar'] as String?, '${me['username']}', size: 92, frame: hex(cosmetic(me, me['frame'])?['color'] as String?)),
               if (busy) const Positioned.fill(child: Center(child: CircularProgressIndicator())) else const Positioned(right: 4, bottom: 4, child: Icon(Icons.edit, size: 20)),
             ]))),
             const SizedBox(width: 18),
             Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('${me['username']}', overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w900)),
+              Text('${me['username']}', raw: true, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w900)),
               if (title != null) Text('${title['name']}', style: const TextStyle(color: C.gold, fontWeight: FontWeight.w600)),
               if (badge != null) Row(children: [Icon(Icons.shield, size: 18, color: hex(badge['color'] as String?)), const SizedBox(width: 6), Label('${badge['name']}')]),
               const SizedBox(height: 6),
@@ -83,7 +84,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           head('Achievements ${ach.where((a) => (a as Map)['at'] != null).length} of ${ach.length}'),
           for (final a in ach)
             Padding(padding: const EdgeInsets.only(bottom: 8), child: Panel(padding: const EdgeInsets.all(12), accent: (a as Map)['at'] != null ? C.gold : null, child: Row(children: [
-              Icon(a['at'] != null ? Icons.military_tech : Icons.lock_outline, color: a['at'] != null ? C.gold : C.dim, semanticLabel: a['at'] != null ? 'Unlocked' : 'Locked'),
+              Icon(a['at'] != null ? Icons.military_tech : Icons.lock_outline, color: a['at'] != null ? C.gold : C.dim, semanticLabel: tr(a['at'] != null ? 'Unlocked' : 'Locked')),
               const SizedBox(width: 12),
               Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('${a['name']}', style: const TextStyle(fontWeight: FontWeight.w700)), Label('${a['description']}')])),
             ]))),

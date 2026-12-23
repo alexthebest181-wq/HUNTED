@@ -7,6 +7,7 @@ import 'package:wakelock_plus/wakelock_plus.dart';
 
 import '../core/settings.dart';
 import '../map/game_map.dart';
+import '../services/alerts.dart';
 import '../services/api.dart';
 import '../services/feedback.dart';
 import '../services/location.dart';
@@ -59,6 +60,7 @@ class MatchController extends ChangeNotifier with WidgetsBindingObserver {
     radio.addListener(_changed);
     await beat();
     await gps.start(background: true);
+    unawaited(Alerts.prepare());
     unawaited(_checkBattery());
   }
 
@@ -134,8 +136,14 @@ class MatchController extends ChangeNotifier with WidgetsBindingObserver {
       final hunted = r['status'] == 'eliminated';
       Cue.play(hunted ? 'hunted' : 'extract');
       Cue.buzz(hunted ? [0, 700] : [0, 80, 80, 80]);
+      Alerts.show(hunted ? 'YOU HAVE BEEN HUNTED' : r['status'] == 'escaped' ? 'YOU ESCAPED' : 'YOU WERE AWAY TOO LONG');
     }
-    if (r['outside_left'] != null && before?['outside_left'] == null) Cue.buzz([0, 500, 200, 500]);
+    if (r['outside_left'] != null && before?['outside_left'] == null) {
+      Cue.buzz([0, 500, 200, 500]);
+      Alerts.show('RETURN TO THE PLAYING AREA!');
+    }
+    final near = (r['proximity'] as num?)?.toInt() ?? 0;
+    if (near >= 2 && near > ((before?['proximity'] as num?)?.toInt() ?? 0)) Alerts.show(near == 3 ? 'DANGER' : 'Danger is close');
     final live = r['phase'] == 'hunt' && alive;
     if (live) {
       unawaited(radio.connect());
@@ -179,6 +187,7 @@ class MatchController extends ChangeNotifier with WidgetsBindingObserver {
 
   void say(String t, {bool urgent = false}) {
     notice = Notice(t, urgent: urgent);
+    if (urgent) Alerts.show(t);
     _hide?.cancel();
     _hide = Timer(Duration(seconds: urgent ? 6 : 4), () {
       notice = null;
@@ -264,6 +273,7 @@ class MatchController extends ChangeNotifier with WidgetsBindingObserver {
     final c = _channel;
     if (c != null) unawaited(Api.db.removeChannel(c));
     unawaited(_ble.stop());
+    unawaited(Alerts.clear());
     unawaited(_awake(false));
     gps.dispose();
     radio.dispose();

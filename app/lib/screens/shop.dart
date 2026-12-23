@@ -1,5 +1,6 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 
+import '../core/lang.dart';
 import '../core/theme.dart';
 import '../services/api.dart';
 import '../services/feedback.dart';
@@ -62,7 +63,7 @@ class _ShopScreenState extends State<ShopScreen> {
           else if (price != null)
             FilledButton(onPressed: busy != null || (widget.me['coins'] as int) < price ? null : () => _do('buy_cosmetic', c['id'] as String), child: const Text('BUY'))
           else
-            Icon(Icons.lock_outline, color: C.dim, semanticLabel: 'Locked'),
+            Icon(Icons.lock_outline, color: C.dim, semanticLabel: tr('Locked')),
         ]));
   }
 }

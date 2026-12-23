@@ -1,6 +1,7 @@
 import 'package:geolocator/geolocator.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 
+import '../core/lang.dart';
 import '../core/config.dart';
 import '../core/settings.dart';
 import '../core/theme.dart';
@@ -36,7 +37,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   Future<String?> _ask(String title, String label, String ok) {
     final t = TextEditingController();
-    return showDialog<String>(context: context, builder: (c) => AlertDialog(backgroundColor: C.panel, title: Text(title), content: TextField(controller: t, autofocus: true, decoration: InputDecoration(labelText: label)), actions: [
+    return showDialog<String>(context: context, builder: (c) => AlertDialog(backgroundColor: C.panel, title: Text(title), content: TextField(controller: t, autofocus: true, decoration: InputDecoration(labelText: tr(label))), actions: [
           TextButton(onPressed: () => Navigator.pop(c), child: const Text('Cancel')), TextButton(onPressed: () => Navigator.pop(c, t.text.trim()), child: Text(ok))]));
   }
 
@@ -56,9 +57,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
     Widget tile(String t, String? d, VoidCallback f, {Color? c}) => ListTile(title: Text(t, style: TextStyle(color: c)), subtitle: d == null ? null : Text(d, style: TextStyle(color: C.dim)), trailing: const Icon(Icons.chevron_right), onTap: f);
     return ListView(padding: const EdgeInsets.symmetric(vertical: 20), children: [
       const Padding(padding: EdgeInsets.symmetric(horizontal: 20), child: Text('Settings', style: TextStyle(fontSize: 26, fontWeight: FontWeight.w900))),
+      ListTile(title: const Text('Language'), trailing: DropdownButton<String>(value: s.language, dropdownColor: C.panel, underline: const SizedBox(), onChanged: (v) => setState(() => s.language = v!), items: [for (final e in languages.entries) DropdownMenuItem(value: e.key, child: Text(e.value))])),
       head('Sound and vibration'),
       ListTile(title: const Text('Effects volume'), subtitle: Slider(value: s.effects, onChanged: (v) => setState(() => s.effects = v), onChangeEnd: (_) => Cue.play('beep'))),
       sw('Vibration', 'Also used for the warning when a Killer is near', s.vibration, (v) => s.vibration = v),
+      sw('Alerts when the phone is locked', 'Danger, sabotage and extraction during a match', s.alerts, (v) => s.alerts = v),
       head('Radio'),
       sw('Radio static', 'Background hiss while someone talks', s.radioStatic, (v) => s.radioStatic = v),
       Padding(padding: const EdgeInsets.fromLTRB(16, 8, 16, 0), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -114,7 +117,7 @@ class RadioPlacer extends StatelessWidget {
             return Stack(children: [
               Positioned(left: s.radioX * w, top: s.radioY * h, child: GestureDetector(
                   onPanUpdate: (d) => s.moveRadio(s.radioX + d.delta.dx / w, s.radioY + d.delta.dy / h),
-                  child: Container(width: z, height: z, decoration: const BoxDecoration(shape: BoxShape.circle, color: C.red), child: const Icon(Icons.mic, semanticLabel: 'Radio button')))),
+                  child: Container(width: z, height: z, decoration: const BoxDecoration(shape: BoxShape.circle, color: C.red), child: Icon(Icons.mic, semanticLabel: tr('Radio button'))))),
             ]);
           })));
 }

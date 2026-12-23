@@ -1,8 +1,9 @@
 import 'dart:async';
 import 'dart:math';
 
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 
+import '../core/lang.dart';
 import '../core/theme.dart';
 import '../services/api.dart';
 import '../services/feedback.dart';
@@ -93,7 +94,7 @@ class _CircuitState extends State<_Circuit> {
             child: GridView.count(crossAxisCount: n, mainAxisSpacing: 3, crossAxisSpacing: 3, physics: const NeverScrollableScrollPhysics(), padding: EdgeInsets.zero, children: [
           for (var i = 0; i < n * n; i++)
             Semantics(
-                button: true, label: 'Tile ${i + 1}${t.lit.contains(i) ? ', powered' : ''}',
+                button: true, label: tr('Tile ${i + 1}${t.lit.contains(i) ? ', powered' : ''}'),
                 child: GestureDetector(
                     onTap: () {
                       if (sent) return;
@@ -241,9 +242,9 @@ class _CodeState extends State<_Code> {
           Padding(
               padding: const EdgeInsets.symmetric(horizontal: 4),
               child: Column(children: [
-                IconButton(tooltip: 'Raise digit ${i + 1}', iconSize: 34, onPressed: () => setState(() => v[i] = (v[i] + 1) % 10), icon: const Icon(Icons.keyboard_arrow_up)),
+                IconButton(tooltip: tr('Raise digit ${i + 1}'), iconSize: 34, onPressed: () => setState(() => v[i] = (v[i] + 1) % 10), icon: const Icon(Icons.keyboard_arrow_up)),
                 Text('${v[i]}', style: const TextStyle(fontSize: 40, fontWeight: FontWeight.w800)),
-                IconButton(tooltip: 'Lower digit ${i + 1}', iconSize: 34, onPressed: () => setState(() => v[i] = (v[i] + 9) % 10), icon: const Icon(Icons.keyboard_arrow_down)),
+                IconButton(tooltip: tr('Lower digit ${i + 1}'), iconSize: 34, onPressed: () => setState(() => v[i] = (v[i] + 9) % 10), icon: const Icon(Icons.keyboard_arrow_down)),
                 if (hints.length > i)
                   Text(switch (hints[i]) { 'higher' => '▲ higher', 'lower' => '▼ lower', _ => '✓ right' }, style: TextStyle(color: hints[i] == 'correct' ? C.teal : C.gold, fontWeight: FontWeight.w700)),
               ])),
@@ -310,7 +311,7 @@ class _TilesState extends State<_Tiles> {
         _square(GridView.count(crossAxisCount: 3, mainAxisSpacing: 4, crossAxisSpacing: 4, physics: const NeverScrollableScrollPhysics(), padding: EdgeInsets.zero, children: [
           for (var i = 0; i < 9; i++)
             Semantics(
-                button: true, label: 'Tile ${a[i]}',
+                button: true, label: tr('Tile ${a[i]}'),
                 child: GestureDetector(
                     onTap: () => _tap(i),
                     child: Container(
@@ -440,11 +441,11 @@ class _GearsState extends State<_Gears> {
         _hint('Point every marker up. Turning a gear turns its neighbours the other way.'),
         for (var i = 0; i < g.length; i++)
           Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-            IconButton(tooltip: 'Turn gear ${i + 1} left', iconSize: 34, onPressed: () => _turn(i, -1), icon: const Icon(Icons.rotate_left)),
+            IconButton(tooltip: tr('Turn gear ${i + 1} left'), iconSize: 34, onPressed: () => _turn(i, -1), icon: const Icon(Icons.rotate_left)),
             Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
                 child: AnimatedRotation(turns: g[i] / 8, duration: Duration(milliseconds: g[i] == 0 || g[i] == 7 ? 0 : 160), child: CustomPaint(size: const Size.square(64), painter: _Gear(g[i] == 0)))),
-            IconButton(tooltip: 'Turn gear ${i + 1} right', iconSize: 34, onPressed: () => _turn(i, 1), icon: const Icon(Icons.rotate_right)),
+            IconButton(tooltip: tr('Turn gear ${i + 1} right'), iconSize: 34, onPressed: () => _turn(i, 1), icon: const Icon(Icons.rotate_right)),
           ]),
       ]);
 }

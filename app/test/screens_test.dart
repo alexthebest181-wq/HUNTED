@@ -9,6 +9,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:hunted/core/lang.dart' show Lang, languageCode;
 import 'package:hunted/core/settings.dart';
 import 'package:hunted/core/theme.dart';
 import 'package:hunted/screens/auth.dart';
@@ -60,7 +61,7 @@ Future<void> open(WidgetTester t, Widget w, {Size size = const Size(390, 844), d
   t.view.devicePixelRatio = 2;
   addTearDown(t.view.reset);
   await t.pumpWidget(RepaintBoundary(key: const Key('shot'), child: MaterialApp(debugShowCheckedModeBanner: false, theme: huntedTheme(),
-      builder: (c, x) => MediaQuery(data: MediaQuery.of(c).copyWith(textScaler: TextScaler.linear(scale)), child: x!), home: w)));
+      builder: (c, x) => MediaQuery(data: MediaQuery.of(c).copyWith(textScaler: TextScaler.linear(scale)), child: Lang(code: languageCode, child: x!)), home: w)));
   for (var i = 0; i < 6; i++) {
     await t.pump(const Duration(milliseconds: 120));
   }
@@ -216,6 +217,71 @@ void main() {
     await t.pump(const Duration(seconds: 2));
     expect(find.text('SURVIVORS WIN'), findsOneWidget);
     await shoot(t, '16_results');
+    await close(t);
+  });
+
+  /// Latin words still on screen, apart from names and terms that stay the same.
+  List<String> english(WidgetTester t) => [
+        for (final w in t.widgetList<Text>(find.byType(Text, skipOffstage: false)))
+          if (RegExp(r'[A-Za-z]{2,}').hasMatch((w.data ?? '').replaceAll(RegExp(r'Player_\d|^[A-Z0-9]{6}$|HUNTED|GPS|QR|XP|Bluetooth|English|OpenStreetMap contributors'), ''))) w.data!,
+      ];
+
+  testWidgets('every screen is Bulgarian and fits a small phone', (t) async {
+    Settings.instance.language = 'bg';
+    addTearDown(() => Settings.instance.language = 'system');
+    const small = Size(340, 640);
+    Future<void> check(Widget w, String name, {double scale = 1.2}) async {
+      await open(t, w, size: small, scale: scale);
+      expect(t.takeException(), isNull, reason: name);
+      expect(english(t), isEmpty, reason: name);
+      await shoot(t, 'bg_$name');
+    }
+
+    await check(const AuthScreen(), 'auth');
+    await check(const SafetyScreen(), 'safety');
+    await close(t);
+    await check(const Shell(), 'home');
+    for (final i in [Icons.gps_fixed, Icons.person_outline, Icons.storefront_outlined, Icons.tune]) {
+      await t.tap(find.descendant(of: find.byType(NavigationBar), matching: find.byIcon(i)));
+      for (var k = 0; k < 6; k++) {
+        await t.pump(const Duration(milliseconds: 120));
+      }
+      expect(t.takeException(), isNull);
+      expect(english(t), isEmpty, reason: '$i');
+      await shoot(t, 'bg_tab_${i.codePoint}');
+    }
+    await close(t);
+    await check(const LobbyScreen(), 'lobby');
+    await close(t);
+    await check(AreaScreen(fx['party_state'] as Map<String, dynamic>), 'area');
+    await close(t);
+    for (final k in ['prep', 'survivor', 'killer', 'extraction', 'eliminated']) {
+      answers['heartbeat'] = live(k);
+      await check(const MatchScreen('m'), k);
+      if (k == 'survivor') {
+        await t.tap(find.text('МАГАЗИН'));
+        for (var n = 0; n < 6; n++) {
+          await t.pump(const Duration(milliseconds: 120));
+        }
+        expect(t.takeException(), isNull);
+        expect(english(t), isEmpty, reason: 'shop');
+        await shoot(t, 'bg_shop');
+      }
+      await close(t);
+    }
+    await check(const ResultsScreen('m'), 'results');
+    await close(t);
+  });
+
+  testWidgets('changing the language updates the open screen', (t) async {
+    await open(t, ListenableBuilder(listenable: Settings.instance, builder: (_, _) => Lang(code: languageCode, child: const Shell())));
+    expect(find.text('Home'), findsOneWidget);
+    Settings.instance.language = 'bg';
+    addTearDown(() => Settings.instance.language = 'system');
+    await t.pump();
+    await t.pump();
+    expect(find.text('Начало'), findsOneWidget);
+    expect(find.text('ИГРАЙ'), findsOneWidget);
     await close(t);
   });
 }

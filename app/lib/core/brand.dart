@@ -1,5 +1,6 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 
+import 'lang.dart';
 import 'theme.dart';
 
 /// The HUNTED symbol, drawn from branding/hunted-symbol.svg (100 x 120).

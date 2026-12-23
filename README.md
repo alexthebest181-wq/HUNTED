@@ -71,8 +71,8 @@ Play in a public place away from traffic.
 
 | Folder | What is in it |
 |---|---|
-| `app/lib/core` | Theme, logo, settings, configuration |
-| `app/lib/services` | Server API, GPS, radio, Bluetooth, sound |
+| `app/lib/core` | Theme, logo, languages, settings, configuration |
+| `app/lib/services` | Server API, GPS, radio, Bluetooth, sound, alerts |
 | `app/lib/state` | The live match controller |
 | `app/lib/map` | The only file that knows the map library |
 | `app/lib/puzzles`, `app/lib/screens` | Objectives and screens |

@@ -1,5 +1,6 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 
+import 'lang.dart';
 import 'settings.dart';
 
 abstract final class C {

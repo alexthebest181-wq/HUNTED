@@ -1,7 +1,8 @@
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 
+import '../core/lang.dart';
 import '../core/config.dart';
 import '../core/settings.dart';
 import '../core/theme.dart';
@@ -68,13 +69,13 @@ class GameMap extends StatelessWidget {
           for (final p in pins)
             Marker(
                 point: ll(p.at), width: p.size, height: p.size,
-                child: Semantics(label: p.label, button: p.onTap != null, child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: p.onTap, child: p.child)))
+                child: Semantics(label: p.label == null ? null : tr(p.label!), button: p.onTap != null, child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: p.onTap, child: p.child)))
         ]),
         Align(
             alignment: Alignment.bottomLeft,
             child: Container(
                 color: C.bg.withValues(alpha: .7), padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                child: const Text(AppConfig.tileCredit, style: TextStyle(fontSize: 10, color: C.text)))),
+                child: const Text(AppConfig.tileCredit, raw: true, style: TextStyle(fontSize: 10, color: C.text)))),
       ],
     );
   }

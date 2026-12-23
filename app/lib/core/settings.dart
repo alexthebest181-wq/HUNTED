@@ -12,9 +12,15 @@ class Settings extends ChangeNotifier {
   void _set(String k, Object v) {
     if (v is bool) _p?.setBool(k, v);
     if (v is double) _p?.setDouble(k, v);
+    if (v is String) _p?.setString(k, v);
     notifyListeners();
   }
 
+  /// 'system' or a language code from lang.dart.
+  String get language => _get('language', 'system');
+  set language(String v) => _set('language', v);
+  bool get alerts => _get('alerts', true);
+  set alerts(bool v) => _set('alerts', v);
   double get textScale => _get('textScale', 1.0);
   set textScale(double v) => _set('textScale', v);
   bool get highContrast => _get('highContrast', false);

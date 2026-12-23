@@ -1,5 +1,6 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 
+import '../core/lang.dart';
 import '../core/theme.dart';
 import '../services/api.dart';
 import '../services/feedback.dart';
@@ -38,14 +39,14 @@ class _ResultsScreenState extends State<ResultsScreen> {
     final x = r;
     if (x == null) return Scaffold(body: error == null ? const Busy(text: 'Counting the results') : Problem(error!, load));
     final won = x['winner'] == x['team'], surv = x['team'] == 'survivor', t = x['team_stats'] as Map, l = x['level'] as Map, up = (l['level'] as int) > (x['level_before'] as int);
-    Widget row(String a, Object b) => Padding(padding: const EdgeInsets.symmetric(vertical: 7), child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [Text(a, style: TextStyle(color: C.dim)), Text('$b', style: const TextStyle(fontWeight: FontWeight.w800))]));
+    Widget row(String a, Object b) => Padding(padding: const EdgeInsets.symmetric(vertical: 7), child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [Expanded(child: Text(a, style: TextStyle(color: C.dim))), const SizedBox(width: 12), Text('$b', style: const TextStyle(fontWeight: FontWeight.w800))]));
     final outcome = switch (x['status']) { 'escaped' => 'Escaped', 'eliminated' => 'Hunted', 'abandoned' => 'Disconnected', _ => surv ? 'Survived' : 'Hunted to the end' };
     return Scaffold(
         body: SafeArea(
             child: Column(children: [
       Expanded(child: ListView(padding: const EdgeInsets.all(20), children: [
         const SizedBox(height: 12),
-        Text(x['winner'] == 'survivor' ? 'SURVIVORS WIN' : 'KILLERS WIN', textAlign: TextAlign.center, style: TextStyle(fontSize: 38, fontWeight: FontWeight.w900, letterSpacing: 1, color: won ? C.text : C.red)),
+        FittedBox(fit: BoxFit.scaleDown, child: Text(x['winner'] == 'survivor' ? 'SURVIVORS WIN' : 'KILLERS WIN', style: TextStyle(fontSize: 38, fontWeight: FontWeight.w900, letterSpacing: 1, color: won ? C.text : C.red))),
         const SizedBox(height: 4),
         Text('${won ? 'Victory' : 'Defeat'} after ${clock(x['duration'] as int)}', textAlign: TextAlign.center, style: TextStyle(color: C.dim, fontSize: 16)),
         const SizedBox(height: 24),
@@ -57,7 +58,7 @@ class _ResultsScreenState extends State<ResultsScreen> {
         const SizedBox(height: 12),
         Panel(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           if (up)
-            TweenAnimationBuilder<double>(tween: Tween(begin: 0, end: 1), duration: const Duration(milliseconds: 900), curve: Curves.easeOutBack, builder: (_, v, _) => Transform.scale(scale: .6 + .4 * v, alignment: Alignment.centerLeft, child: Opacity(opacity: v.clamp(0, 1), child: ShaderMask(shaderCallback: C.brand.createShader, child: Text('LEVEL ${l['level']} REACHED', style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w900, color: Colors.white))))))
+            TweenAnimationBuilder<double>(tween: Tween(begin: 0, end: 1), duration: const Duration(milliseconds: 900), curve: Curves.easeOutBack, builder: (_, v, _) => Transform.scale(scale: .6 + .4 * v, alignment: Alignment.centerLeft, child: Opacity(opacity: v.clamp(0, 1), child: ShaderMask(shaderCallback: C.brand.createShader, child: FittedBox(fit: BoxFit.scaleDown, child: Text('LEVEL ${l['level']} REACHED', style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w900, color: Colors.white)))))))
           else
             Text('Level ${l['level']}', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
           const SizedBox(height: 10),

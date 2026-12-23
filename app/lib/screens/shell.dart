@@ -1,8 +1,9 @@
 import 'dart:async';
 
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 import 'package:mobile_scanner/mobile_scanner.dart';
 
+import '../core/lang.dart';
 import '../core/brand.dart';
 import '../core/theme.dart';
 import '../services/api.dart';
@@ -81,6 +82,7 @@ class _ShellState extends State<Shell> {
 
   @override
   Widget build(BuildContext context) {
+    Lang.watch(context); // The tab labels below are plain strings.
     if (me == null) return Scaffold(body: error == null ? const Center(child: Logo()) : Problem(error!, () => load(first: true)));
     return Scaffold(
       body: SafeArea(
@@ -97,12 +99,12 @@ class _ShellState extends State<Shell> {
             setState(() => tab = i);
             load();
           },
-          destinations: const [
-            NavigationDestination(icon: Icon(Icons.home_outlined), label: 'Home'),
-            NavigationDestination(icon: Icon(Icons.gps_fixed), label: 'Play'),
-            NavigationDestination(icon: Icon(Icons.person_outline), label: 'Profile'),
-            NavigationDestination(icon: Icon(Icons.storefront_outlined), label: 'Shop'),
-            NavigationDestination(icon: Icon(Icons.tune), label: 'Settings'),
+          destinations: [
+            NavigationDestination(icon: const Icon(Icons.home_outlined), label: tr('Home')),
+            NavigationDestination(icon: const Icon(Icons.gps_fixed), label: tr('Play')),
+            NavigationDestination(icon: const Icon(Icons.person_outline), label: tr('Profile')),
+            NavigationDestination(icon: const Icon(Icons.storefront_outlined), label: tr('Shop')),
+            NavigationDestination(icon: const Icon(Icons.tune), label: tr('Settings')),
           ]),
     );
   }
@@ -113,7 +115,7 @@ class Coins extends StatelessWidget {
   final Object? n;
   @override
   Widget build(BuildContext context) => Semantics(
-      label: '$n coins',
+      label: tr('$n coins'),
       excludeSemantics: true,
       child: Row(mainAxisSize: MainAxisSize.min, children: [const Icon(Icons.toll, size: 20, color: C.gold), const SizedBox(width: 6), Text('$n', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 17))]));
 }
@@ -140,7 +142,7 @@ class _Home extends StatelessWidget {
     return RefreshIndicator(
         onRefresh: reload,
         child: ListView(padding: const EdgeInsets.all(20), children: [
-          Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [Expanded(child: Text('${me['username']}', overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700))), Coins(me['coins'])]),
+          Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [Expanded(child: Text('${me['username']}', raw: true, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700))), Coins(me['coins'])]),
           const SizedBox(height: 28),
           const Center(child: Logo(width: 260)),
           const SizedBox(height: 32),
@@ -174,7 +176,7 @@ class MatchRow extends StatelessWidget {
     return Panel(
         accent: won ? C.red : null,
         child: Row(children: [
-          Icon(won ? Icons.emoji_events : Icons.close, color: won ? C.gold : C.dim, semanticLabel: won ? 'Won' : 'Lost'),
+          Icon(won ? Icons.emoji_events : Icons.close, color: won ? C.gold : C.dim, semanticLabel: tr(won ? 'Won' : 'Lost')),
           const SizedBox(width: 14),
           Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -261,7 +263,7 @@ class _JoinScreenState extends State<JoinScreen> {
             child: Padding(
                 padding: const EdgeInsets.all(20),
                 child: Row(children: [
-                  Expanded(child: TextField(controller: text, textCapitalization: TextCapitalization.characters, autocorrect: false, onSubmitted: _finish, decoration: const InputDecoration(labelText: 'Party code'))),
+                  Expanded(child: TextField(controller: text, textCapitalization: TextCapitalization.characters, autocorrect: false, onSubmitted: _finish, decoration: InputDecoration(labelText: tr('Party code')))),
                   const SizedBox(width: 12),
                   FilledButton(onPressed: () => _finish(text.text), child: const Text('JOIN')),
                 ]))),

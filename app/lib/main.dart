@@ -1,11 +1,12 @@
 import 'dart:async';
 
 import 'package:flutter/services.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'core/brand.dart';
 import 'core/config.dart';
+import 'core/lang.dart';
 import 'core/settings.dart';
 import 'core/theme.dart';
 import 'screens/auth.dart';
@@ -27,8 +28,8 @@ class HuntedApp extends StatelessWidget {
       builder: (_, _) => MaterialApp(
             title: 'HUNTED', debugShowCheckedModeBanner: false, theme: huntedTheme(),
             // The player's own text size setting multiplies the phone's.
-            builder: (c, child) => MediaQuery(
-                data: MediaQuery.of(c).copyWith(textScaler: TextScaler.linear((MediaQuery.textScalerOf(c).scale(1) * Settings.instance.textScale).clamp(.8, 1.7))), child: child!),
+            builder: (c, child) => Lang(code: languageCode, child: MediaQuery(
+                data: MediaQuery.of(c).copyWith(textScaler: TextScaler.linear((MediaQuery.textScalerOf(c).scale(1) * Settings.instance.textScale).clamp(.8, 1.7))), child: child!)),
             home: const Gate(),
           ));
 }

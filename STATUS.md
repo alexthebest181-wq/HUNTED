@@ -4,7 +4,8 @@
 
 - **Server rules, on real Postgres 17 (169 checks):** accounts, levels, parties, limits, random teams and roles, phases, GPS jitter, boundary, disconnects, objectives, sabotage, all ten items, radio disruption, tagging, Last Chance, extraction, win conditions, rewards paid once, achievements, and what each team can and cannot see.
 - **Edge Functions:** type-checked; safe-spot selection is unit tested.
-- **App (27 tests):** every puzzle, and the main screens driven by answers captured from the real rules, including a small phone with large text.
+- **App (35 tests):** every puzzle, and the main screens in English and Bulgarian, driven by answers captured from the real rules, including a small phone with large text.
+- **APK:** every GitHub build checks that the finished APK contains the permissions the game needs.
 
 ## Not tested yet
 
@@ -13,7 +14,7 @@ These need a live Supabase and LiveKit project and real phones:
 - Sign-up emails, password reset, picture upload, Realtime delivery.
 - Radio audio between phones.
 - GPS, Bluetooth, vibration, camera and QR scanning on hardware.
-- Behaviour with the screen off, and battery use.
+- Behaviour with the screen off (including alerts on a locked phone), and battery use.
 - A full match with 4 or more people.
 - Anything on iOS. It has never been compiled.
 
@@ -37,6 +38,6 @@ These need a live Supabase and LiveKit project and real phones:
 
 ## Not built
 
-- Languages other than English, so there is no language setting.
-- Push notifications. Alerts appear while the app is open.
+- Alerts when no match is running, such as party invitations. These need a push service (Firebase). During a match, urgent alerts do reach a locked phone.
+- Languages other than English and Bulgarian. To add one, copy `app/lib/core/lang_bg.dart`.
 - An admin page for reviewing suspicious movement, which is only logged.

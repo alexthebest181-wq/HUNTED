@@ -3,8 +3,9 @@ import 'dart:typed_data';
 
 import 'package:geolocator/geolocator.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 
+import '../core/lang.dart';
 import '../core/settings.dart';
 import '../core/theme.dart';
 import '../map/game_map.dart';
@@ -77,14 +78,14 @@ class _MatchScreenState extends State<MatchScreen> {
                 child: Column(children: [
                   Row(children: [
                     Expanded(child: InkWell(onTap: _team, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text(m.survivor ? 'SURVIVOR' : 'KILLER', style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 1.5, color: m.survivor ? C.violet : C.red)),
+                      FittedBox(fit: BoxFit.scaleDown, child: Text(m.survivor ? 'SURVIVOR' : 'KILLER', style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 1.5, color: m.survivor ? C.violet : C.red))),
                       Label('${role['name']}'),
                     ]))),
                     Column(children: [
                       Text(clock(m.timeLeft), style: TextStyle(fontSize: 30, fontWeight: FontWeight.w900, fontFeatures: const [FontFeature.tabularFigures()], color: low ? C.gold : C.text)),
                       Label(m.phase == 'prep' ? 'Preparation' : 'Hunt'),
                     ]),
-                    Expanded(child: Align(alignment: Alignment.centerRight, child: Semantics(label: '${s['coins']} coins', excludeSemantics: true, child: Row(mainAxisSize: MainAxisSize.min, children: [const Icon(Icons.toll, size: 18, color: C.gold), const SizedBox(width: 4), Text('${s['coins']}', style: const TextStyle(fontWeight: FontWeight.w800))])))),
+                    Expanded(child: Align(alignment: Alignment.centerRight, child: Semantics(label: tr('${s['coins']} coins'), excludeSemantics: true, child: Row(mainAxisSize: MainAxisSize.min, children: [const Icon(Icons.toll, size: 18, color: C.gold), const SizedBox(width: 4), Text('${s['coins']}', style: const TextStyle(fontWeight: FontWeight.w800))])))),
                   ]),
                   const SizedBox(height: 8),
                   Bar((p['done'] as num) / (p['need'] as num), height: 10, marks: p['need'] as int),
@@ -138,8 +139,8 @@ class _MatchScreenState extends State<MatchScreen> {
         if (m.notice != null) strip(m.notice!.text, m.notice!.urgent ? C.wine : C.panel, i: m.notice!.urgent ? Icons.priority_high : null),
       ])),
       Positioned(left: 10, bottom: 24, child: Column(children: [
-        FloatingActionButton.small(heroTag: 'me', tooltip: 'Centre on me', backgroundColor: C.panel, onPressed: () { final p = m.gps.last; if (p != null) mover.go((lat: p.latitude, lng: p.longitude)); }, child: const Icon(Icons.my_location)),
-        if (m.phase == 'hunt') Padding(padding: const EdgeInsets.only(top: 8), child: FloatingActionButton.small(heroTag: 'deaf', tooltip: m.radio.deafened ? 'Hear radio' : 'Silence radio', backgroundColor: m.radio.deafened ? C.wine : C.panel, onPressed: m.radio.toggleDeafen, child: Icon(m.radio.deafened ? Icons.headset_off : Icons.headset))),
+        FloatingActionButton.small(heroTag: 'me', tooltip: tr('Centre on me'), backgroundColor: C.panel, onPressed: () { final p = m.gps.last; if (p != null) mover.go((lat: p.latitude, lng: p.longitude)); }, child: const Icon(Icons.my_location)),
+        if (m.phase == 'hunt') Padding(padding: const EdgeInsets.only(top: 8), child: FloatingActionButton.small(heroTag: 'deaf', tooltip: tr(m.radio.deafened ? 'Hear radio' : 'Silence radio'), backgroundColor: m.radio.deafened ? C.wine : C.panel, onPressed: m.radio.toggleDeafen, child: Icon(m.radio.deafened ? Icons.headset_off : Icons.headset))),
       ])),
       if (m.phase == 'hunt') Positioned.fill(child: _RadioButton(m)),
       if (out != null) Positioned.fill(child: IgnorePointer(child: Container(color: const Color(0xCC5A0A16), alignment: Alignment.center, padding: const EdgeInsets.all(24), child: Column(mainAxisSize: MainAxisSize.min, children: [
@@ -177,9 +178,9 @@ class _MatchScreenState extends State<MatchScreen> {
                   const SizedBox(height: 8),
                   Row(children: [
                     if (!hunt && m.survivor) Expanded(child: FilledButton.icon(onPressed: working ? null : _camera, icon: const Icon(Icons.photo_camera), label: const Text('TAKE PHOTO'))),
-                    if (hunt && m.survivor) Expanded(child: OutlinedButton.icon(onPressed: _shop, icon: const Icon(Icons.storefront), label: const Text('SHOP'))),
+                    if (hunt && m.survivor) Expanded(child: OutlinedButton.icon(onPressed: _shop, icon: const Icon(Icons.storefront), label: const FittedBox(child: Text('SHOP')))),
                     if (hunt && !m.survivor) ...[
-                      Expanded(flex: 3, child: SizedBox(height: 64, child: FilledButton(onPressed: m.tagging ? null : m.tag, child: Text(m.tagging ? 'CHECKING' : 'TAG', style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900, letterSpacing: 3))))),
+                      Expanded(flex: 3, child: SizedBox(height: 64, child: FilledButton(onPressed: m.tagging ? null : m.tag, child: FittedBox(child: Text(m.tagging ? 'CHECKING' : 'TAG', style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900, letterSpacing: 3)))))),
                       const SizedBox(width: 8),
                       Expanded(flex: 2, child: SizedBox(height: 64, child: OutlinedButton(onPressed: sab > 0 ? null : () => m.act(() => Api.call('sabotage', {'m': m.id})), child: FittedBox(child: Text(sab > 0 ? 'SABOTAGE\n$sab s' : 'SABOTAGE', textAlign: TextAlign.center))))),
                     ],
@@ -321,7 +322,7 @@ class _RadioButton extends StatelessWidget {
         Positioned(
             left: 8 + s.radioX * (b.maxWidth - z - 16), top: 8 + s.radioY * (b.maxHeight - z - 24),
             child: Semantics(
-                button: true, label: on ? 'Hold to talk' : 'Radio not connected',
+                button: true, label: tr(on ? 'Hold to talk' : 'Radio not connected'),
                 child: Listener(
                     onPointerDown: on ? (_) => _down(context) : (_) => m.say(r.error ?? 'Radio is connecting'),
                     onPointerUp: (_) => r.release(), onPointerCancel: (_) => r.release(),
@@ -330,7 +331,7 @@ class _RadioButton extends StatelessWidget {
                         decoration: BoxDecoration(shape: BoxShape.circle, color: !on ? const Color(0xFF332A3A) : r.talking ? C.red : C.panel, border: Border.all(color: r.talking ? Colors.white : C.red, width: r.talking ? 5 : 3)),
                         child: Icon(cut2 ? Icons.portable_wifi_off : on ? Icons.mic : Icons.mic_off, size: 36))))),
         if (r.speakers.isNotEmpty || r.talking)
-          Positioned(left: right ? 60 : null, right: right ? 8 + z : 8, bottom: 30, child: IgnorePointer(child: Align(alignment: Alignment.centerRight, child: Container(color: C.panel, padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8), child: Text(r.talking ? 'You are talking' : r.speakers.join(', '), style: const TextStyle(fontWeight: FontWeight.w700)))))),
+          Positioned(left: right ? 60 : null, right: right ? 8 + z : 8, bottom: 30, child: IgnorePointer(child: Align(alignment: Alignment.centerRight, child: Container(color: C.panel, padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8), child: Text(r.talking ? 'You are talking' : r.speakers.join(', '), raw: !r.talking, style: const TextStyle(fontWeight: FontWeight.w700)))))),
       ]);
     });
   }
@@ -378,7 +379,7 @@ class _PuzzleSheetState extends State<_PuzzleSheet> {
                   Row(children: [
                     Expanded(child: Text(puzzleNames[kind]!, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900))),
                     Text(clock(widget.m.timeLeft), style: const TextStyle(fontWeight: FontWeight.w700)),
-                    IconButton(tooltip: 'Close', onPressed: () => Navigator.pop(context), icon: const Icon(Icons.close)),
+                    IconButton(tooltip: tr('Close'), onPressed: () => Navigator.pop(context), icon: const Icon(Icons.close)),
                   ]),
                   if (widget.m.notice != null) Padding(padding: const EdgeInsets.only(bottom: 6), child: Text(widget.m.notice!.text, style: const TextStyle(color: C.gold))),
                   const SizedBox(height: 8),
@@ -416,7 +417,7 @@ class _MatchShopState extends State<_MatchShop> {
     }
     if (id == 'emergency') {
       final t = TextEditingController();
-      text = await showDialog<String>(context: context, builder: (c) => AlertDialog(backgroundColor: C.panel, title: const Text('Emergency transmission'), content: TextField(controller: t, autofocus: true, maxLength: 80, decoration: const InputDecoration(labelText: 'Message to your team')), actions: [TextButton(onPressed: () => Navigator.pop(c), child: const Text('Cancel')), TextButton(onPressed: () => Navigator.pop(c, t.text), child: const Text('Send'))]));
+      text = await showDialog<String>(context: context, builder: (c) => AlertDialog(backgroundColor: C.panel, title: const Text('Emergency transmission'), content: TextField(controller: t, autofocus: true, maxLength: 80, decoration: InputDecoration(labelText: tr('Message to your team'))), actions: [TextButton(onPressed: () => Navigator.pop(c), child: const Text('Cancel')), TextButton(onPressed: () => Navigator.pop(c, t.text), child: const Text('Send'))]));
       if (text == null || !mounted) return;
     }
     setState(() => busy = id);
@@ -441,7 +442,7 @@ class _MatchShopState extends State<_MatchShop> {
           Padding(padding: const EdgeInsets.fromLTRB(20, 14, 8, 6), child: Row(children: [
             const Expanded(child: Text('Survivor shop', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900))),
             const Icon(Icons.toll, size: 20, color: C.gold), const SizedBox(width: 6), Text('$coins', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 17)),
-            IconButton(tooltip: 'Close', onPressed: () => Navigator.pop(context), icon: const Icon(Icons.close)),
+            IconButton(tooltip: tr('Close'), onPressed: () => Navigator.pop(context), icon: const Icon(Icons.close)),
           ])),
           if (widget.m.notice != null) Text(widget.m.notice!.text, style: const TextStyle(color: C.gold)),
           Expanded(child: ListView.separated(padding: const EdgeInsets.fromLTRB(20, 4, 20, 20), itemCount: items.length, separatorBuilder: (_, _) => const Divider(height: 20), itemBuilder: (_, n) {
@@ -452,8 +453,8 @@ class _MatchShopState extends State<_MatchShop> {
                 Label(used ? 'Used' : placed != null ? 'Placed, ${clock(widget.m.left(placed))} left' : bought ? 'Ready' : coins < price ? '$price coins, ${price - coins} short' : '$price coins', color: bought && !used ? C.teal : C.gold),
               ])),
               const SizedBox(width: 12),
-              if (used) const Icon(Icons.check, semanticLabel: 'Used')
-              else if (bought && i['id'] == 'last_chance') const Icon(Icons.shield, color: C.teal, semanticLabel: 'Active until needed')
+              if (used) Icon(Icons.check, semanticLabel: tr('Used'))
+              else if (bought && i['id'] == 'last_chance') Icon(Icons.shield, color: C.teal, semanticLabel: tr('Active until needed'))
               else if (bought) FilledButton(onPressed: busy != null ? null : () => _use(i), child: Text(placed != null ? 'TRIGGER' : i['id'] == 'decoy' ? 'PLACE' : 'USE'))
               else OutlinedButton(onPressed: busy != null || coins < price ? null : () => _buy(i), child: const Text('BUY')),
             ]);
@@ -475,7 +476,7 @@ class _Out extends StatelessWidget {
           Icon(hunted ? Icons.gps_fixed : st == 'escaped' ? Icons.exit_to_app : Icons.signal_wifi_off, size: 88, color: hunted ? C.red : C.teal), const SizedBox(height: 24),
           Text(hunted ? 'YOU HAVE BEEN HUNTED' : st == 'escaped' ? 'YOU ESCAPED' : 'YOU WERE AWAY TOO LONG', textAlign: TextAlign.center, style: const TextStyle(fontSize: 34, fontWeight: FontWeight.w900)), const SizedBox(height: 16),
           Text(hunted ? 'Your radio is off. Walk back to the meeting point and keep what you know to yourself.' : 'Results appear here when the match ends.', textAlign: TextAlign.center, style: TextStyle(color: C.dim, height: 1.4)), const SizedBox(height: 32),
-          Text('Match ends in ${clock(m.timeLeft)} at the latest', style: const TextStyle(fontWeight: FontWeight.w700)), const SizedBox(height: 24),
+          Text('Match ends in ${clock(m.timeLeft)} at the latest', textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.w700)), const SizedBox(height: 24),
           OutlinedButton(onPressed: () => Navigator.of(context).pop(), child: const Text('LEAVE THIS SCREEN')),
         ]))));
   }

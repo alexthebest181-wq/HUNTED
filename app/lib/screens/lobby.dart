@@ -2,10 +2,11 @@ import 'dart:async';
 
 import 'package:flutter/services.dart';
 import 'package:geolocator/geolocator.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Text;
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show RealtimeChannel;
 
+import '../core/lang.dart';
 import '../core/theme.dart';
 import '../map/game_map.dart';
 import '../services/api.dart';
@@ -127,7 +128,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
             child: ListView(padding: const EdgeInsets.all(20), children: [
           Panel(
               child: Row(children: [
-            Container(color: Colors.white, padding: const EdgeInsets.all(6), child: QrImageView(data: 'hunted:${s['code']}', size: 116, padding: EdgeInsets.zero, semanticsLabel: 'Party QR code')),
+            Container(color: Colors.white, padding: const EdgeInsets.all(6), child: QrImageView(data: 'hunted:${s['code']}', size: 116, padding: EdgeInsets.zero, semanticsLabel: tr('Party QR code'))),
             const SizedBox(width: 18),
             Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -168,11 +169,11 @@ class _LobbyScreenState extends State<LobbyScreen> {
                       const SizedBox(width: 12),
                       Expanded(
                           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Text('${m['username']}', overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
+                        Text('${m['username']}', raw: true, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
                         Label(['Level ${m['level']}', if (m['title'] != null) m['title'], if (m['host'] == true) 'Host'].join(', ')),
                       ])),
-                      Icon(m['ready'] == true ? Icons.check_circle : Icons.hourglass_empty, color: m['ready'] == true ? C.teal : C.dim, semanticLabel: m['ready'] == true ? 'Ready' : 'Not ready'),
-                      if (host && m['host'] != true) IconButton(tooltip: 'Remove ${m['username']}', onPressed: busy ? null : () => _kick(m), icon: const Icon(Icons.person_remove_outlined)),
+                      Icon(m['ready'] == true ? Icons.check_circle : Icons.hourglass_empty, color: m['ready'] == true ? C.teal : C.dim, semanticLabel: tr(m['ready'] == true ? 'Ready' : 'Not ready')),
+                      if (host && m['host'] != true) IconButton(tooltip: tr('Remove ${m['username']}'), onPressed: busy ? null : () => _kick(m), icon: const Icon(Icons.person_remove_outlined)),
                     ]))),
         ])),
         Padding(
@@ -263,7 +264,7 @@ class _AreaScreenState extends State<AreaScreen> {
     final t = TextEditingController(text: '$radius');
     final v = await showDialog<int>(
         context: context,
-        builder: (c) => AlertDialog(backgroundColor: C.panel, title: const Text('Custom radius'), content: TextField(controller: t, autofocus: true, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'Metres, 30 to 2000')), actions: [
+        builder: (c) => AlertDialog(backgroundColor: C.panel, title: const Text('Custom radius'), content: TextField(controller: t, autofocus: true, keyboardType: TextInputType.number, decoration: InputDecoration(labelText: tr('Metres, 30 to 2000'))), actions: [
               TextButton(onPressed: () => Navigator.pop(c), child: const Text('Cancel')),
               TextButton(onPressed: () => Navigator.pop(c, int.tryParse(t.text)), child: const Text('Use')),
             ]));
@@ -295,7 +296,7 @@ class _AreaScreenState extends State<AreaScreen> {
                     MapPin((lat: (x['lat'] as num).toDouble(), lng: (x['lng'] as num).toDouble()), Icon(x['on'] == true ? Icons.check_circle : Icons.cancel, color: x['on'] == true ? C.teal : const Color(0xFFFF6B7A), size: 26),
                         size: 34, label: x['on'] == true ? 'Safe spot' : 'Spot switched off', onTap: busy ? null : () => go(() => Api.call('toggle_safe_point', {'point': x['id']}))),
               ]),
-          if (!spots) Positioned(right: 12, bottom: 24, child: FloatingActionButton(tooltip: 'My location', backgroundColor: C.panel, onPressed: locate, child: const Icon(Icons.my_location))),
+          if (!spots) Positioned(right: 12, bottom: 24, child: FloatingActionButton(tooltip: tr('My location'), backgroundColor: C.panel, onPressed: locate, child: const Icon(Icons.my_location))),
           if (busy) const Positioned(top: 0, left: 0, right: 0, child: LinearProgressIndicator(color: C.red)),
         ])),
         Container(
