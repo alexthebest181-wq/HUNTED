@@ -7,17 +7,20 @@ schemas = ["public"]
 minimum_password_length = 8
 
 [auth.email]
-enable_signup = true
+enabled = true
+otp_length = 6
 enable_confirmations = true
 
 # Players type the code from the email, so both templates must show {{ .Token }}.
-[auth.email.template.confirmation]
-subject = "Your HUNTED code"
-content_path = "./supabase/templates/code.html"
+# Supabase refuses template changes on the free plan until you add your own SMTP
+# server. After adding one, remove the # below and run config push again.
+# [auth.email.template.confirmation]
+# subject = "Your HUNTED code"
+# content_path = "./supabase/templates/code.html"
 
-[auth.email.template.recovery]
-subject = "Reset your HUNTED password"
-content_path = "./supabase/templates/code.html"
+# [auth.email.template.recovery]
+# subject = "Reset your HUNTED password"
+# content_path = "./supabase/templates/code.html"
 
 # Sign-in is checked inside each function, against Supabase Auth.
 [functions.safe-points]

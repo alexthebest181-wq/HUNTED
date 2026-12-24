@@ -19,11 +19,13 @@ The app needs a server before anyone can play. That is steps 1 to 3, about 20 mi
    ```
    supabase login
    supabase link --project-ref YOUR_PROJECT_REF
-   supabase db push
-   supabase functions deploy
+   supabase db push --remote
+   supabase functions deploy --remote --use-api
+   supabase config push --remote
    ```
    `YOUR_PROJECT_REF` is the code in your project's web address.
-3. In the dashboard, open **Authentication > Emails** and paste `supabase/templates/code.html` into both **Confirm signup** and **Reset password**. Players type the code from the email. For more than a few sign-ups an hour, add your own SMTP provider there.
+3. **Email codes.** Players type a code from the sign-up email. On the free plan Supabase does not allow changing its emails, and only sends them to your own team. Add your own SMTP server under **Authentication > Emails > SMTP Settings**, then remove the `#` before the template lines in `supabase/config.toml` and run `supabase config push --remote` again.
+4. Optional check: `deno run --allow-net --allow-env --allow-read supabase/tests/live_check.ts` plays the start of a match with four temporary players. The file says which values it needs.
 
 ## 2. Turn on team radio (LiveKit)
 
@@ -36,6 +38,8 @@ Without this everything else works, and the radio button says radio is not set u
 ## 3. Connect the app
 
 You need two values from Supabase, **Project Settings > API**: the project URL and the **publishable** (anon) key. Never use the secret or service-role key.
+
+Builds from this repository already connect to the HUNTED server set in `.github/workflows/build.yml`. To use another one:
 
 - **Best:** in GitHub, open **Settings > Secrets and variables > Actions > Variables** and add `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`. Run the workflow again. Every new APK then connects by itself.
 - **Quick:** type them into the app the first time it opens, on each phone.

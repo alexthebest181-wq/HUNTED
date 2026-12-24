@@ -98,8 +98,8 @@ jobs:
         working-directory: app
         env:
           HUNTED_KEYSTORE_PASSWORD: ${{ secrets.HUNTED_KEYSTORE_PASSWORD }}
-          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
-          SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
+          SUPABASE_URL: ${{ vars.SUPABASE_URL || 'https://eemwpapmxsrkdseaeweu.supabase.co' }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY || 'sb_publishable__ICiMYzDqLHAwTl-b9QIlw_ButF3ULd' }}
         run: |
           flutter build apk --release --target-platform android-arm,android-arm64 \
             --build-name "1.0.$GITHUB_RUN_NUMBER" --build-number "$GITHUB_RUN_NUMBER" \

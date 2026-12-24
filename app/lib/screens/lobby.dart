@@ -257,7 +257,7 @@ class _AreaScreenState extends State<AreaScreen> {
   Future<void> saveArea() => go(() async {
         await Api.call('set_area', {'new_lat': center!.lat, 'new_lng': center!.lng, 'new_radius': radius});
         if (mounted) setState(() => spots = true);
-        await Api.function('safe-points');
+        await Api.findSpots();
       });
 
   Future<void> custom() async {

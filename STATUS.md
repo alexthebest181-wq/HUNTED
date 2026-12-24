@@ -5,13 +5,14 @@
 - **Server rules, on real Postgres 17 (169 checks):** accounts, levels, parties, limits, random teams and roles, phases, GPS jitter, boundary, disconnects, objectives, sabotage, all ten items, radio disruption, tagging, Last Chance, extraction, win conditions, rewards paid once, achievements, and what each team can and cannot see.
 - **Edge Functions:** type-checked; safe-spot selection is unit tested.
 - **App (35 tests):** every puzzle, and the main screens in English and Bulgarian, driven by answers captured from the real rules, including a small phone with large text.
+- **Live server (19 checks, 24 December 2026):** sign-in, profiles, party by code, live updates, real map spots, starting a match, positions, picture upload and access limits, using `supabase/tests/live_check.ts`.
 - **APK:** every GitHub build checks that the finished APK contains the permissions the game needs.
 
 ## Not tested yet
 
-These need a live Supabase and LiveKit project and real phones:
+These need an email sender, a LiveKit project or real phones:
 
-- Sign-up emails, password reset, picture upload, Realtime delivery.
+- Sign-up emails and password reset. The free Supabase plan cannot send the codes until an SMTP server is added.
 - Radio audio between phones.
 - GPS, Bluetooth, vibration, camera and QR scanning on hardware.
 - Behaviour with the screen off (including alerts on a locked phone), and battery use.
@@ -24,6 +25,7 @@ These need a live Supabase and LiveKit project and real phones:
 - **Backgrounding:** iPhones cannot broadcast the Bluetooth code usefully while the app is in the background, so tags then rely on GPS.
 - **Radio ping:** the confirm step during a disruption is enforced by the app. A modified app could talk without creating the ping. It still could not hear the other team.
 - **Preparation:** the app warns a Killer who moves. No app can physically stop them.
+- **Map data for safe spots** is downloaded by the host's phone, because the free public map server refuses cloud servers.
 - **Safe spots** come from OpenStreetMap walking paths and may be wrong. The host must check them. A match cannot start with fewer than 14.
 - **Public map servers** are for light use. Before releasing widely, set `MAP_TILE_URL`, `OVERPASS_URL` and `ROUTING_URL` to a paid or self-hosted service.
 

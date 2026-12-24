@@ -1,7 +1,9 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:http/http.dart' as http;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 typedef Json = Map<String, dynamic>;
@@ -66,6 +68,22 @@ class Api {
         final r = await db.functions.invoke(name, body: body);
         return Map<String, dynamic>.from(r.data as Map);
       });
+
+  /// Fills the area with candidate spots. The free public map server only answers phones, so when the
+  /// game server asks, this downloads the walking paths and hands them over. The server picks the spots.
+  static Future<void> findSpots() async {
+    final ask = (await function('safe-points'))['ask'];
+    if (ask is! Map) return;
+    final List<dynamic> ways;
+    try {
+      final r = await http.post(Uri.parse('${ask['server']}'), headers: {'User-Agent': 'HUNTED-game/1.0'}, body: {'data': '${ask['query']}'}).timeout(const Duration(seconds: 20));
+      if (r.statusCode != 200) throw GameError('MAP_DATA_UNAVAILABLE');
+      ways = (jsonDecode(utf8.decode(r.bodyBytes)) as Map)['elements'] as List;
+    } catch (_) {
+      throw GameError('MAP_DATA_UNAVAILABLE');
+    }
+    await function('safe-points', {'ways': ways.take(4000).toList()});
+  }
 
   static Future<void> upload(String bucket, String path, Uint8List bytes) => _guard(() async {
         await db.storage.from(bucket).uploadBinary(path, bytes, fileOptions: const FileOptions(contentType: 'image/jpeg'));

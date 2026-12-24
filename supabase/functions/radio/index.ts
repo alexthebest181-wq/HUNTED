@@ -1,5 +1,5 @@
 // Team radio. Each team has its own LiveKit room, and only living players get a token for theirs.
-import { AccessToken, RoomServiceClient } from "livekit-server-sdk";
+import { AccessToken, RoomServiceClient } from "npm:livekit-server-sdk@2";
 import { admin, isUuid, json, player } from "../_shared/http.ts";
 
 Deno.serve(async (req) => {
