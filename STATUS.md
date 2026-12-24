@@ -12,7 +12,7 @@
 
 These need an email sender, a LiveKit project or real phones:
 
-- Sign-up emails and password reset. The free Supabase plan cannot send the codes until an SMTP server is added.
+- Sign-up emails and password reset. Email codes are switched off, because the free Supabase plan cannot send them until an SMTP server is added. Until then "Forgot password" does not work.
 - Radio audio between phones.
 - GPS, Bluetooth, vibration, camera and QR scanning on hardware.
 - Behaviour with the screen off (including alerts on a locked phone), and battery use.

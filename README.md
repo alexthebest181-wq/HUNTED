@@ -24,7 +24,7 @@ The app needs a server before anyone can play. That is steps 1 to 3, about 20 mi
    supabase config push --remote
    ```
    `YOUR_PROJECT_REF` is the code in your project's web address.
-3. **Email codes.** Players type a code from the sign-up email. On the free plan Supabase does not allow changing its emails, and only sends them to your own team. Add your own SMTP server under **Authentication > Emails > SMTP Settings**, then remove the `#` before the template lines in `supabase/config.toml` and run `supabase config push --remote` again.
+3. **Email codes (off by default).** Players sign up with an email and password and play at once. Nobody checks that the address is theirs, and "Forgot password" cannot send a code. On the free plan Supabase does not allow changing its emails, and only sends them to your own team. To turn codes on, add your own SMTP server under **Authentication > Emails > SMTP Settings**, then set `enable_confirmations = true` and remove the `#` before the template lines in `supabase/config.toml` and run `supabase config push --remote` again.
 4. Optional check: `deno run --allow-net --allow-env --allow-read supabase/tests/live_check.ts` plays the start of a match with four temporary players. The file says which values it needs.
 
 ## 2. Turn on team radio (LiveKit)

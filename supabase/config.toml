@@ -9,7 +9,9 @@ minimum_password_length = 8
 [auth.email]
 enabled = true
 otp_length = 6
-enable_confirmations = true
+# Off: players join without an email code, because the free plan cannot send one.
+# Set to true after adding your own SMTP server (see README step 1).
+enable_confirmations = false
 
 # Players type the code from the email, so both templates must show {{ .Token }}.
 # Supabase refuses template changes on the free plan until you add your own SMTP
