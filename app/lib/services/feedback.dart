@@ -40,10 +40,12 @@ abstract final class Cue {
     }
   }
 
+  static Future<bool>? _vibrator;
+
   static Future<void> buzz([List<int> pattern = const [0, 60]]) async {
     if (!Settings.instance.vibration) return;
     try {
-      if (await Vibration.hasVibrator()) await Vibration.vibrate(pattern: pattern);
+      if (await (_vibrator ??= Vibration.hasVibrator())) await Vibration.vibrate(pattern: pattern);
     } catch (e) {
       debugPrint('vibrate: $e');
     }

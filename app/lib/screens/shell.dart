@@ -5,6 +5,7 @@ import 'package:mobile_scanner/mobile_scanner.dart';
 
 import '../core/lang.dart';
 import '../core/brand.dart';
+import '../core/motion.dart';
 import '../core/theme.dart';
 import '../services/api.dart';
 import 'lobby.dart';
@@ -22,6 +23,9 @@ class Shell extends StatefulWidget {
 
 class _ShellState extends State<Shell> {
   int tab = 0;
+  final seen = {0}; // Tabs already built. They keep their place when you come back.
+  DateTime loaded = DateTime(0);
+  bool busy = false;
   Json? me;
   String? error;
 
@@ -38,6 +42,7 @@ class _ShellState extends State<Shell> {
       setState(() {
         me = p;
         error = null;
+        loaded = DateTime.now();
       });
       // Coming back after a crash or restart: straight into the running match or lobby.
       if (first && p['active_match'] != null) {
@@ -47,6 +52,7 @@ class _ShellState extends State<Shell> {
       }
     } on GameError catch (e) {
       if (mounted) setState(() => error = '$e');
+      if (mounted && me != null && !first) toast(context, '$e');
     }
   }
 
@@ -63,13 +69,17 @@ class _ShellState extends State<Shell> {
   }
 
   Future<void> _enter(Future<dynamic> Function() f) async {
-    if (!await _ready() || !mounted) return;
+    if (busy || !await _ready() || !mounted || busy) return; // A double tap must not open two lobbies.
+    setState(() => busy = true);
     try {
       if (me!['party'] == null) await f();
+      if (mounted) setState(() => busy = false);
       if (mounted) await _push(const LobbyScreen());
     } on GameError catch (e) {
       if (mounted) toast(context, '$e');
       if (e.code == 'ALREADY_IN_PARTY') await load();
+    } finally {
+      if (mounted && busy) setState(() => busy = false);
     }
   }
 
@@ -86,28 +96,51 @@ class _ShellState extends State<Shell> {
     if (me == null) return Scaffold(body: error == null ? const Center(child: Logo()) : Problem(error!, () => load(first: true)));
     return Scaffold(
       body: SafeArea(
-          child: switch (tab) {
-        0 => _Home(me!, onPlay: () => setState(() => tab = 1), create: create, join: join, reload: load),
+          child: Stack(children: [
+        IndexedStack(index: tab, children: [
+          for (var i = 0; i < 5; i++)
+            if (!seen.contains(i))
+              const SizedBox.shrink()
+            else
+              // Runs only while visible, and slides in each time the tab is opened.
+              TickerMode(
+                  enabled: i == tab,
+                  child: AnimatedSlide(
+                      offset: i == tab ? Offset.zero : const Offset(0, .015), duration: const Duration(milliseconds: 220), curve: Curves.easeOutCubic,
+                      child: AnimatedOpacity(opacity: i == tab ? 1 : 0, duration: const Duration(milliseconds: 180), child: _tab(i)))),
+        ]),
+        if (busy) const Positioned(left: 0, right: 0, top: 0, child: LinearProgressIndicator(color: C.red, backgroundColor: Colors.transparent, minHeight: 3)),
+      ])),
+      bottomNavigationBar: DecoratedBox(
+          decoration: BoxDecoration(border: Border(top: BorderSide(color: C.edge))),
+          child: NavigationBar(
+              backgroundColor: C.panel, indicatorColor: C.wine, indicatorShape: cut(8), selectedIndex: tab, onDestinationSelected: _open,
+              destinations: [
+                NavigationDestination(icon: const Icon(Icons.home_outlined), label: tr('Home')),
+                NavigationDestination(icon: const Icon(Icons.gps_fixed), label: tr('Play')),
+                NavigationDestination(icon: const Icon(Icons.person_outline), label: tr('Profile')),
+                NavigationDestination(icon: const Icon(Icons.storefront_outlined), label: tr('Shop')),
+                NavigationDestination(icon: const Icon(Icons.tune), label: tr('Settings')),
+              ])),
+    );
+  }
+
+  void _open(int i) {
+    setState(() {
+      tab = i;
+      seen.add(i);
+    });
+    // Everything that changes the profile reloads it already; this only catches news from elsewhere.
+    if (DateTime.now().difference(loaded).inSeconds > 20) load();
+  }
+
+  Widget _tab(int i) => switch (i) {
+        0 => _Home(me!, onPlay: () => _open(1), create: create, join: join, reload: load),
         1 => _Play(me!, create: create, join: join, resume: () => _push(me!['active_match'] != null ? MatchScreen(me!['active_match'] as String) : const LobbyScreen())),
         2 => ProfileScreen(me!, reload: load),
         3 => ShopScreen(me!, reload: load),
         _ => SettingsScreen(me!, reload: load),
-      }),
-      bottomNavigationBar: NavigationBar(
-          backgroundColor: C.panel, indicatorColor: C.wine, indicatorShape: cut(8), selectedIndex: tab,
-          onDestinationSelected: (i) {
-            setState(() => tab = i);
-            load();
-          },
-          destinations: [
-            NavigationDestination(icon: const Icon(Icons.home_outlined), label: tr('Home')),
-            NavigationDestination(icon: const Icon(Icons.gps_fixed), label: tr('Play')),
-            NavigationDestination(icon: const Icon(Icons.person_outline), label: tr('Profile')),
-            NavigationDestination(icon: const Icon(Icons.storefront_outlined), label: tr('Shop')),
-            NavigationDestination(icon: const Icon(Icons.tune), label: tr('Settings')),
-          ]),
-    );
-  }
+      };
 }
 
 class Coins extends StatelessWidget {
@@ -117,7 +150,7 @@ class Coins extends StatelessWidget {
   Widget build(BuildContext context) => Semantics(
       label: tr('$n coins'),
       excludeSemantics: true,
-      child: Row(mainAxisSize: MainAxisSize.min, children: [const Icon(Icons.toll, size: 20, color: C.gold), const SizedBox(width: 6), Text('$n', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 17))]));
+      child: Row(mainAxisSize: MainAxisSize.min, children: [const Icon(Icons.toll, size: 20, color: C.gold), const SizedBox(width: 6), Count((n as num?)?.toInt() ?? 0, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 17))]));
 }
 
 class LevelBar extends StatelessWidget {
@@ -144,14 +177,17 @@ class _Home extends StatelessWidget {
         child: ListView(padding: const EdgeInsets.all(20), children: [
           Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [Expanded(child: Text('${me['username']}', raw: true, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700))), Coins(me['coins'])]),
           const SizedBox(height: 28),
-          const Center(child: Logo(width: 260)),
+          const Rise(from: 24, child: Center(child: Logo(width: 260))),
           const SizedBox(height: 32),
-          SizedBox(
-              height: 76,
-              child: DecoratedBox(
-                  decoration: ShapeDecoration(shape: cut(16), gradient: C.brand),
-                  child: TextButton(onPressed: onPlay, child: const Text('PLAY', style: TextStyle(fontSize: 28, fontWeight: FontWeight.w900, letterSpacing: 6))))),
-          const SizedBox(height: 12),
+          Rise(
+              order: 2,
+              child: Container(
+                  height: 76, clipBehavior: Clip.none,
+                  decoration: ShapeDecoration(shape: cut(16), gradient: C.brand, shadows: const [BoxShadow(color: Color(0x66E1263C), blurRadius: 26, offset: Offset(0, 6))]),
+                  child: TextButton(
+                      style: TextButton.styleFrom(shape: cut(16), foregroundColor: Colors.white, minimumSize: const Size.fromHeight(76)),
+                      onPressed: onPlay, child: const Text('PLAY', style: TextStyle(fontSize: 28, fontWeight: FontWeight.w900, letterSpacing: 6))))),
+          const SizedBox(height: 14),
           Row(children: [
             Expanded(child: OutlinedButton(onPressed: create, child: const Text('CREATE PARTY', textAlign: TextAlign.center))),
             const SizedBox(width: 12),
@@ -216,7 +252,7 @@ class _Play extends StatelessWidget {
           '4 to 15 players. Teams and roles are random.',
           '3 minutes to prepare. Survivors spread out and may leave photo clues. Killers stay put.',
           '15 minutes to hunt. Survivors complete 6 objectives, 2 of them hard, then hold the extraction zone.',
-              'The shop is at a random spot on the map. Survivors must walk there to buy items.',
+          'The shop is at a random spot on the map. Survivors must walk there to buy items.',
           'Killers must catch every Survivor first. A tag is a button press at about 2 metres. Never touch anyone.',
         ])
           Padding(padding: const EdgeInsets.only(bottom: 10), child: Text(t, style: TextStyle(color: C.dim, height: 1.4))),

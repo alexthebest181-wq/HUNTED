@@ -7,6 +7,7 @@ import 'package:qr_flutter/qr_flutter.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show RealtimeChannel;
 
 import '../core/lang.dart';
+import '../core/motion.dart';
 import '../core/theme.dart';
 import '../map/game_map.dart';
 import '../services/api.dart';
@@ -28,7 +29,10 @@ class Avatar extends StatelessWidget {
         width: size, height: size,
         decoration: ShapeDecoration(color: const Color(0xFF332A3A), shape: BeveledRectangleBorder(borderRadius: BorderRadius.circular(size * .22), side: BorderSide(color: frame ?? C.edge, width: frame == null ? 1 : 3))),
         clipBehavior: Clip.antiAlias,
-        child: url == null ? letter : Image.network(url, fit: BoxFit.cover, cacheWidth: 256, errorBuilder: (_, _, _) => letter));
+        child: url == null
+            ? letter
+            : Image.network(url, fit: BoxFit.cover, cacheWidth: 256, errorBuilder: (_, _, _) => letter, gaplessPlayback: true,
+                frameBuilder: (_, pic, frame, now) => now ? pic : AnimatedSwitcher(duration: const Duration(milliseconds: 250), child: frame == null ? letter : SizedBox.expand(child: pic))));
   }
 }
 
@@ -159,10 +163,11 @@ class _LobbyScreenState extends State<LobbyScreen> {
           const SizedBox(height: 24),
           Text('Players ${members.length} of ${s['max']}', style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
           const SizedBox(height: 10),
-          for (final m in members)
-            Padding(
+          for (final (i, m) in members.indexed)
+            Rise(key: ValueKey(m['id']), order: i, child: Padding(
                 padding: const EdgeInsets.only(bottom: 8),
                 child: Panel(
+                    accent: m['ready'] == true ? const Color(0xFF2F6B62) : null,
                     padding: const EdgeInsets.all(10),
                     child: Row(children: [
                       Avatar(m['avatar'] as String?, '${m['username']}', frame: hex(m['frame'] as String?)),
@@ -172,9 +177,11 @@ class _LobbyScreenState extends State<LobbyScreen> {
                         Text('${m['username']}', raw: true, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
                         Label(['Level ${m['level']}', if (m['title'] != null) m['title'], if (m['host'] == true) 'Host'].join(', ')),
                       ])),
-                      Icon(m['ready'] == true ? Icons.check_circle : Icons.hourglass_empty, color: m['ready'] == true ? C.teal : C.dim, semanticLabel: tr(m['ready'] == true ? 'Ready' : 'Not ready')),
+                      AnimatedSwitcher(
+                          duration: const Duration(milliseconds: 250), transitionBuilder: (w, a) => ScaleTransition(scale: a, child: w),
+                          child: Icon(m['ready'] == true ? Icons.check_circle : Icons.hourglass_empty, key: ValueKey(m['ready'] == true), color: m['ready'] == true ? C.teal : C.dim, semanticLabel: tr(m['ready'] == true ? 'Ready' : 'Not ready'))),
                       if (host && m['host'] != true) IconButton(tooltip: tr('Remove ${m['username']}'), onPressed: busy ? null : () => _kick(m), icon: const Icon(Icons.person_remove_outlined)),
-                    ]))),
+                    ])))),
         ])),
         Padding(
             padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
@@ -237,7 +244,7 @@ class _AreaScreenState extends State<AreaScreen> {
       if (!mounted) return;
       final had = center != null;
       setState(() => center = (lat: at.latitude, lng: at.longitude));
-      if (had) mover.go(center!, GameMap.zoomFor(radius.toDouble()));
+      if (had) mover.go(center!, radius.toDouble());
     } catch (_) {
       if (mounted) setState(() => problem = 'No GPS signal yet. Step outside and try again.');
     }
@@ -271,7 +278,7 @@ class _AreaScreenState extends State<AreaScreen> {
     if (v == null || !mounted) return;
     if (v < 30 || v > 2000) return toast(context, 'Choose between 30 and 2000 metres.');
     setState(() => radius = v);
-    mover.go(center!, GameMap.zoomFor(v.toDouble()));
+    mover.go(center!, v.toDouble());
   }
 
   @override
@@ -325,7 +332,7 @@ class _AreaScreenState extends State<AreaScreen> {
                                     padding: const EdgeInsets.only(right: 6),
                                     child: _pick('$r m', radius == r, () {
                                       setState(() => radius = r);
-                                      mover.go(c, GameMap.zoomFor(r.toDouble()));
+                                      mover.go(c, r.toDouble());
                                     }))),
                           Expanded(child: _pick([50, 100, 250].contains(radius) ? 'Custom' : '$radius m', ![50, 100, 250].contains(radius), custom)),
                         ]),

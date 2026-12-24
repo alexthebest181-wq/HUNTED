@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart' hide Text;
 
 import 'lang.dart';
+import 'motion.dart';
 import 'settings.dart';
 
 abstract final class C {
@@ -40,8 +41,10 @@ ThemeData huntedTheme() {
         filled: true, fillColor: C.panel, labelStyle: TextStyle(color: C.dim),
         border: const OutlineInputBorder(borderRadius: BorderRadius.zero),
         enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.zero, borderSide: BorderSide(color: C.edge))),
-    bottomSheetTheme: const BottomSheetThemeData(backgroundColor: C.panel, shape: RoundedRectangleBorder()),
-    snackBarTheme: const SnackBarThemeData(backgroundColor: C.panel, contentTextStyle: TextStyle(color: C.text, fontSize: 15), behavior: SnackBarBehavior.floating),
+    bottomSheetTheme: BottomSheetThemeData(backgroundColor: C.panel, surfaceTintColor: Colors.transparent, clipBehavior: Clip.antiAlias,
+        shape: const BeveledRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(18))), showDragHandle: true, dragHandleColor: C.edge),
+    dialogTheme: DialogThemeData(backgroundColor: C.panel, surfaceTintColor: Colors.transparent, shape: cut(18, C.edge)),
+    snackBarTheme: SnackBarThemeData(backgroundColor: const Color(0xFF241C2B), contentTextStyle: const TextStyle(color: C.text, fontSize: 15), behavior: SnackBarBehavior.floating, shape: cut(10, C.edge)),
     dividerTheme: DividerThemeData(color: C.edge, space: 1),
   );
 }
@@ -66,19 +69,33 @@ class Label extends StatelessWidget {
   Widget build(BuildContext context) => Text(text, style: TextStyle(color: color ?? C.dim, fontSize: 13, fontWeight: FontWeight.w600));
 }
 
+/// A progress bar that glides to its new value. With [from] it starts there instead.
 class Bar extends StatelessWidget {
-  const Bar(this.value, {super.key, this.height = 8, this.marks = 0});
+  const Bar(this.value, {super.key, this.height = 8, this.marks = 0, this.from, this.ms = 600});
   final double value, height;
-  final int marks;
+  final double? from;
+  final int marks, ms;
   @override
   Widget build(BuildContext context) => SizedBox(
       height: height,
       child: LayoutBuilder(
           builder: (_, c) => Stack(children: [
                 Container(color: const Color(0xFF332A3A)),
-                Container(width: c.maxWidth * value.clamp(0, 1), decoration: const BoxDecoration(gradient: LinearGradient(colors: [C.violet, C.wine, C.red]))),
+                TweenAnimationBuilder<double>(
+                    tween: Tween(begin: from, end: value.clamp(0, 1).toDouble()), duration: Duration(milliseconds: still(context) ? 0 : ms), curve: Curves.easeOutCubic,
+                    // The colours belong to the whole bar, so progress reveals them.
+                    builder: (_, v, _) => ClipRect(clipper: _Part(v), child: const DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(colors: [C.violet, C.wine, C.red])), child: SizedBox.expand()))),
                 for (var i = 1; i < marks; i++) Positioned(left: c.maxWidth * i / marks - 1, top: 0, bottom: 0, child: Container(width: 2, color: C.panel)),
               ])));
+}
+
+class _Part extends CustomClipper<Rect> {
+  const _Part(this.v);
+  final double v;
+  @override
+  Rect getClip(Size z) => Rect.fromLTWH(0, 0, z.width * v, z.height);
+  @override
+  bool shouldReclip(_Part old) => old.v != v;
 }
 
 class Busy extends StatelessWidget {
@@ -87,7 +104,7 @@ class Busy extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Center(
           child: Column(mainAxisSize: MainAxisSize.min, children: [
-        const CircularProgressIndicator(color: C.red),
+        const Reticle(),
         if (text != null) Padding(padding: const EdgeInsets.all(16), child: Text(text!, textAlign: TextAlign.center, style: TextStyle(color: C.dim))),
       ]));
 }

@@ -17,7 +17,7 @@ class LocationService extends ChangeNotifier {
   StreamSubscription<Position>? _sub;
   Position? _rest;
   DateTime _movedAt = DateTime.now();
-  bool _background = false;
+  bool _background = false, _gone = false;
 
   static Future<GpsProblem?> check({bool ask = true}) async {
     if (!await Geolocator.isLocationServiceEnabled()) return GpsProblem.off;
@@ -30,9 +30,11 @@ class LocationService extends ChangeNotifier {
     };
   }
 
-  Future<void> start({bool background = false}) async {
+  Future<void> start({bool background = false, bool ask = true}) async {
     _background = background;
-    problem = await check();
+    final p = await check(ask: ask);
+    if (_gone) return; // The match ended while the phone was asking for permission.
+    problem = p;
     notifyListeners();
     if (problem == null) _listen();
   }
@@ -53,7 +55,9 @@ class LocationService extends ChangeNotifier {
                     setOngoing: true, enableWakeLock: true)
                 : null);
     _sub = Geolocator.getPositionStream(locationSettings: s).listen(_onFix, onError: (Object e) async {
-      problem = await check(ask: false) ?? GpsProblem.off;
+      final p = await check(ask: false) ?? GpsProblem.off;
+      if (_gone) return;
+      problem = p;
       notifyListeners();
     });
   }
@@ -80,12 +84,14 @@ class LocationService extends ChangeNotifier {
 
   /// Ends tracking as soon as the match does.
   void stop() {
+    _gone = true;
     _sub?.cancel();
     _sub = null;
   }
 
   @override
   void dispose() {
+    _gone = true;
     _sub?.cancel();
     super.dispose();
   }

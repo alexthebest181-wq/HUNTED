@@ -11,7 +11,8 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:hunted/core/lang.dart' show Lang, languageCode;
 import 'package:hunted/core/settings.dart';
-import 'package:hunted/core/theme.dart';
+import 'package:hunted/core/theme.dart' hide cut;
+import 'package:hunted/map/game_map.dart';
 import 'package:hunted/screens/auth.dart';
 import 'package:hunted/screens/lobby.dart';
 import 'package:hunted/screens/match.dart';
@@ -25,6 +26,7 @@ const shots = String.fromEnvironment('SHOTS');
 final fx = jsonDecode(File('test/fixtures.json').readAsStringSync()) as Map<String, dynamic>;
 final calls = <(String, Map<String, dynamic>)>[];
 final answers = <String, Object?>{};
+final cut = <String>{}; // Requests that never reach the server.
 
 /// Moves the captured times so the match appears to be happening now.
 Map<String, dynamic> live(String k) {
@@ -50,8 +52,10 @@ final client = MockClient((r) async {
   final name = r.url.pathSegments.last;
   final body = r.body.isEmpty ? <String, dynamic>{} : jsonDecode(r.body) as Map<String, dynamic>;
   calls.add((name, body));
+  if (cut.contains(name)) throw const SocketException('no signal');
   final a = answers[name];
-  return http.Response(jsonEncode(a), a == null && name.startsWith('radio') ? 503 : 200, headers: {'content-type': 'application/json; charset=utf-8'}, request: r);
+  if (a is Map && a['refuse'] != null) return http.Response(jsonEncode({'message': a['refuse'], 'code': 'P0001'}), 400, headers: {'content-type': 'application/json; charset=utf-8'}, request: r);
+  return http.Response(jsonEncode(a), name == 'radio' ? 503 : 200, headers: {'content-type': 'application/json; charset=utf-8'}, request: r);
 });
 
 Future<void> shoot(WidgetTester t, String name) async {
@@ -64,6 +68,7 @@ Future<void> shoot(WidgetTester t, String name) async {
 }
 
 Future<void> open(WidgetTester t, Widget w, {Size size = const Size(390, 844), double scale = 1}) async {
+  debugDisableShadows = shots.isEmpty; // Tests draw shadows as solid blocks; pictures need the real ones.
   t.view.physicalSize = size * 2;
   t.view.devicePixelRatio = 2;
   addTearDown(t.view.reset);
@@ -75,6 +80,7 @@ Future<void> open(WidgetTester t, Widget w, {Size size = const Size(390, 844), d
 }
 
 Future<void> close(WidgetTester t) async {
+  debugDisableShadows = true;
   await t.pumpWidget(const SizedBox());
   await t.runAsync(() async {
     await Supabase.instance.client.removeAllChannels().timeout(const Duration(seconds: 1), onTimeout: () => []);
@@ -109,6 +115,7 @@ void main() {
   });
   setUp(() {
     calls.clear();
+    cut.clear();
     answers
       ..clear()
       ..addAll({'my_profile': {...fx['my_profile'] as Map<String, dynamic>, 'party': null, 'active_match': null}, 'party_state': fx['party_state'], 'match_results': fx['match_results']});
@@ -118,6 +125,7 @@ void main() {
     await open(t, const AuthScreen());
     await shoot(t, '01_sign_in');
     expect(t.takeException(), isNull);
+    await close(t);
   });
 
   testWidgets('home and every tab', (t) async {
@@ -212,6 +220,110 @@ void main() {
     expect(find.text('Rebuild the main circuit'), findsOneWidget);
     await shoot(t, '12_puzzle');
     expect(t.takeException(), isNull);
+    await close(t);
+  });
+
+  Future<void> run(WidgetTester t, int n) async {
+    for (var i = 0; i < n; i++) {
+      await t.pump(const Duration(milliseconds: 200));
+    }
+  }
+
+  testWidgets('the match ending under an open sheet leads to the results', (t) async {
+    answers['heartbeat'] = live('survivor');
+    await open(t, const MatchScreen('m'));
+    await t.tap(find.text('ITEMS'));
+    await run(t, 4);
+    expect(find.text('Your items'), findsOneWidget);
+    answers['heartbeat'] = {...live('survivor'), 'phase': 'ended'};
+    await run(t, 60);
+    expect(find.text('Your items'), findsNothing);
+    expect(find.text('SURVIVORS WIN'), findsOneWidget);
+    expect(find.byType(MatchScreen, skipOffstage: false), findsNothing, reason: 'nothing left to get stuck on');
+    await close(t);
+  });
+
+  testWidgets('being caught closes the shop', (t) async {
+    answers['heartbeat'] = live('survivor');
+    await open(t, const MatchScreen('m'));
+    await t.tap(find.text('ITEMS'));
+    await run(t, 4);
+    answers['heartbeat'] = live('eliminated');
+    await run(t, 60);
+    expect(find.text('Your items'), findsNothing);
+    expect(find.text('YOU HAVE BEEN HUNTED'), findsOneWidget);
+    await close(t);
+  });
+
+  testWidgets('a match that is gone does not trap the player', (t) async {
+    answers['heartbeat'] = {'refuse': 'NO_MATCH'};
+    await open(t, Builder(builder: (c) => TextButton(onPressed: () => Navigator.of(c).push(MaterialPageRoute<void>(builder: (_) => const Scaffold(body: MatchScreen('m')))), child: const Text('enter'))));
+    await t.tap(find.text('enter'));
+    await run(t, 10);
+    expect(find.byType(MatchScreen), findsNothing);
+    expect(find.text('enter'), findsOneWidget);
+    await close(t);
+  });
+
+  testWidgets('the clock does not redraw the map, and an unset radio is not asked for again and again', (t) async {
+    answers['heartbeat'] = live('survivor');
+    answers['radio'] = {'error': 'RADIO_NOT_CONFIGURED'};
+    await open(t, const MatchScreen('m'));
+    final map = t.widget(find.byType(GameMap));
+    cut.add('heartbeat'); // Only the clock runs now.
+    await run(t, 8);
+    expect(identical(map, t.widget(find.byType(GameMap))), isTrue);
+    cut.clear();
+    calls.clear();
+    await run(t, 100);
+    expect(calls.where((c) => c.$1 == 'heartbeat').length, greaterThan(3));
+    expect(calls.where((c) => c.$1 == 'radio').length, lessThanOrEqualTo(1));
+    await close(t);
+  });
+
+  testWidgets('a solved puzzle survives a lost connection', (t) async {
+    final s = answers['heartbeat'] = live('survivor');
+    await open(t, const MatchScreen('m'));
+    final o = ((s as Map)['objectives'] as List).firstWhere((x) => (x as Map)['in_range'] == true && x['done'] != true) as Map;
+    answers['start_objective'] = {'objective': o['id'], 'kind': 'gears', 'puzzle': {'steps': 8, 'links': [[1], [0, 2], [1, 3], [2]], 'gears': [1, 7, 0, 0]}, 'solved': false, 'active': 0, 'required': 25};
+    answers['submit_objective'] = {'ok': true, 'done': false, 'active': 3, 'required': 25};
+    await t.tap(find.text('START'));
+    await run(t, 5);
+    cut.add('submit_objective');
+    await t.tap(find.byTooltip('Turn gear 1 left'));
+    await run(t, 5);
+    expect(find.text('Align the gears'), findsOneWidget, reason: 'waits for the server');
+    cut.clear();
+    await run(t, 15);
+    expect(find.text('Align the gears'), findsNothing);
+    expect(calls.where((c) => c.$1 == 'submit_objective').length, greaterThanOrEqualTo(2));
+    expect(find.byType(MatchScreen), findsOneWidget);
+    await close(t);
+  });
+
+  testWidgets('a double tap opens one lobby; tabs keep their place', (t) async {
+    await open(t, const Shell());
+    await t.tap(find.text('CREATE PARTY'));
+    await t.tap(find.text('CREATE PARTY'), warnIfMissed: false);
+    await run(t, 6);
+    expect(calls.where((c) => c.$1 == 'create_party').length, 1);
+    expect(find.byType(LobbyScreen, skipOffstage: false), findsOneWidget);
+    await close(t);
+    await open(t, const Shell());
+    Future<void> tab(String n) async {
+      await t.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text(n)));
+      await run(t, 3);
+    }
+
+    await tab('Profile');
+    await t.drag(find.text('Overall').hitTestable(), const Offset(0, -300));
+    await run(t, 5);
+    final y = t.getTopLeft(find.text('Overall', skipOffstage: false)).dy;
+    calls.clear();
+    await tab('Home');
+    await tab('Profile');
+    expect(t.getTopLeft(find.text('Overall', skipOffstage: false)).dy, closeTo(y, 1));
+    expect(calls.where((c) => c.$1 == 'my_profile'), isEmpty, reason: 'fresh data is not loaded again');
     await close(t);
   });
 

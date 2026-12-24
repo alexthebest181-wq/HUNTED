@@ -108,7 +108,10 @@ class _CircuitState extends State<_Circuit> {
                         });
                       }
                     },
-                    child: CustomPaint(painter: _Wire(now[i], t.lit.contains(i)))))
+                    // The tile turns; its background does not.
+                    child: ColoredBox(
+                        color: const Color(0xFF241C2B),
+                        child: ClipRect(child: AnimatedRotation(turns: turns[i] / 4, duration: const Duration(milliseconds: 130), curve: Curves.easeOut, child: CustomPaint(size: Size.infinite, painter: _Wire(base[i], t.lit.contains(i)))))))) 
         ])),
         Padding(padding: EdgeInsets.only(top: side - inset - 24, left: 2), child: Icon(Icons.arrow_right_alt, color: t.done ? C.red : C.dim)),
       ]);
@@ -123,7 +126,6 @@ class _Wire extends CustomPainter {
   final bool lit;
   @override
   void paint(Canvas canvas, Size z) {
-    canvas.drawRect(Offset.zero & z, Paint()..color = const Color(0xFF241C2B));
     final c = z.center(Offset.zero);
     final p = Paint()
       ..color = lit ? C.red : const Color(0xFF9A8CA6)
@@ -418,12 +420,22 @@ class _Gears extends StatefulWidget {
 class _GearsState extends State<_Gears> {
   late List<int> g = List<int>.from(widget.d['gears'] as List);
   final moves = <List<int>>[];
+
+  /// Eighths turned so far without wrapping, so a gear never spins back the long way.
+  late final List<int> shown = [...g];
   bool sent = false;
 
   void _turn(int i, int dir) {
     if (sent) return;
     Cue.buzz([0, 15]);
-    setState(() => g = turnGear(g, widget.d['links'] as List, i, dir));
+    final links = widget.d['links'] as List;
+    setState(() {
+      g = turnGear(g, links, i, dir);
+      shown[i] += dir;
+      for (final j in links[i] as List) {
+        shown[j as int] -= dir;
+      }
+    });
     // Undoing a move removes it, so long sessions stay short.
     if (moves.isNotEmpty && moves.last[0] == i && moves.last[1] == -dir) {
       moves.removeLast();
@@ -444,7 +456,7 @@ class _GearsState extends State<_Gears> {
             IconButton(tooltip: tr('Turn gear ${i + 1} left'), iconSize: 34, onPressed: () => _turn(i, -1), icon: const Icon(Icons.rotate_left)),
             Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-                child: AnimatedRotation(turns: g[i] / 8, duration: Duration(milliseconds: g[i] == 0 || g[i] == 7 ? 0 : 160), child: CustomPaint(size: const Size.square(64), painter: _Gear(g[i] == 0)))),
+                child: AnimatedRotation(turns: shown[i] / 8, duration: const Duration(milliseconds: 180), curve: Curves.easeOut, child: CustomPaint(size: const Size.square(64), painter: _Gear(g[i] == 0)))),
             IconButton(tooltip: tr('Turn gear ${i + 1} right'), iconSize: 34, onPressed: () => _turn(i, 1), icon: const Icon(Icons.rotate_right)),
           ]),
       ]);

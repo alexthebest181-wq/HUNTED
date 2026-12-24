@@ -43,9 +43,9 @@ class Api {
   static SupabaseClient get db => Supabase.instance.client;
   static final _code = RegExp(r'[A-Z][A-Z0-9_]{4,}');
 
-  static Future<T> _guard<T>(Future<T> Function() f) async {
+  static Future<T> _guard<T>(Future<T> Function() f, [int seconds = 25]) async {
     try {
-      return await f().timeout(const Duration(seconds: 25));
+      return await f().timeout(Duration(seconds: seconds));
     } on GameError {
       rethrow;
     } on PostgrestException catch (e) {
@@ -62,8 +62,8 @@ class Api {
     }
   }
 
-  static Future<dynamic> call(String fn, [Json args = const {}]) => _guard(() async => await db.rpc(fn, params: args));
-  static Future<Json> map(String fn, [Json args = const {}]) async => Map<String, dynamic>.from(await call(fn, args) as Map);
+  static Future<dynamic> call(String fn, [Json args = const {}, int seconds = 25]) => _guard(() async => await db.rpc(fn, params: args), seconds);
+  static Future<Json> map(String fn, [Json args = const {}, int seconds = 25]) async => Map<String, dynamic>.from(await call(fn, args, seconds) as Map);
   static Future<Json> function(String name, [Json body = const {}]) => _guard(() async {
         final r = await db.functions.invoke(name, body: body);
         return Map<String, dynamic>.from(r.data as Map);

@@ -25,7 +25,7 @@ The app connects to the HUNTED server by itself. Steps 1 to 3 are only for runni
    ```
    `YOUR_PROJECT_REF` is the code in your project's web address.
 3. **Email codes (off by default).** Players sign up with an email and password and play at once. Nobody checks that the address is theirs, and "Forgot password" cannot send a code. On the free plan Supabase does not allow changing its emails, and only sends them to your own team. To turn codes on, add your own SMTP server under **Authentication > Emails > SMTP Settings**, then set `enable_confirmations = true` and remove the `#` before the template lines in `supabase/config.toml` and run `supabase config push --remote` again.
-4. Optional check: `deno run --allow-net --allow-env --allow-read supabase/tests/live_check.ts` plays the start of a match with four temporary players. The file says which values it needs.
+4. Optional check: `deno run --allow-net --allow-env --allow-read supabase/tests/live_check.ts` plays the start of a match with four temporary players; `full_match.ts` next to it plays a whole one in about 6 minutes. The file says which values it needs.
 
 ## 2. Turn on team radio (LiveKit)
 

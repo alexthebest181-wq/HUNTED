@@ -30,15 +30,17 @@ class MatchController extends ChangeNotifier with WidgetsBindingObserver {
   final _ble = ProximityService();
   final _battery = Battery();
   Json? s;
-  bool offline = false, tagging = false;
+  bool offline = false, tagging = false, missing = false;
+
+  /// Why the match could not be opened at all, if it could not.
+  String? failed;
   Notice? notice;
   List<Spot> route = [];
   RealtimeChannel? _channel;
-  Timer? _beat, _second, _hide, _batteryTimer;
+  Timer? _beat, _second, _hide, _batteryTimer, _pulse;
   Duration _skew = Duration.zero;
   int _lastEvent = -1, _warnedBattery = 100, _tick = 0;
   bool _sending = false, _again = false, _gone = false;
-  DateTime _lastPulse = DateTime(0);
 
   String get phase => s?['phase'] as String? ?? 'prep';
   bool get survivor => s?['team'] == 'survivor';
@@ -58,8 +60,9 @@ class MatchController extends ChangeNotifier with WidgetsBindingObserver {
     _batteryTimer = Timer.periodic(const Duration(minutes: 1), (_) => _checkBattery());
     gps.addListener(_changed);
     radio.addListener(_changed);
-    await beat();
+    unawaited(beat()); // A slow connection must not delay the first GPS fix.
     await gps.start(background: true);
+    if (_gone) return;
     unawaited(Alerts.prepare());
     unawaited(_checkBattery());
   }
@@ -84,10 +87,9 @@ class MatchController extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   void _onPulse() {
-    // Join bursts of changes into one request.
-    if (DateTime.now().difference(_lastPulse).inMilliseconds < 400) return;
-    _lastPulse = DateTime.now();
-    Timer(const Duration(milliseconds: 150), beat);
+    // Join bursts of changes into one request. A change after the request went out starts the next one.
+    if (_pulse?.isActive ?? false) return;
+    _pulse = Timer(const Duration(milliseconds: 200), beat);
   }
 
   Future<void> beat() async {
@@ -106,13 +108,17 @@ class MatchController extends ChangeNotifier with WidgetsBindingObserver {
           'at_lat': p.latitude, 'at_lng': p.longitude, 'accuracy': p.accuracy, 'mocked': p.isMocked,
           'age_ms': sent.difference(p.timestamp.toUtc()).inMilliseconds.clamp(0, 600000),
         },
-      });
+      }, 10); // The next position replaces a stuck one.
+      if (_gone) return;
       final got = DateTime.now().toUtc();
       _skew = DateTime.parse(r['now'] as String).difference(sent.add(got.difference(sent) ~/ 2));
       offline = false;
+      failed = null;
       _apply(r);
     } on GameError catch (e) {
       if (e.code == 'OFFLINE') offline = true;
+      if (e.code == 'NO_MATCH') missing = true;
+      failed = '$e';
     } finally {
       _sending = false;
       _changed();
@@ -258,7 +264,11 @@ class MatchController extends ChangeNotifier with WidgetsBindingObserver {
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) unawaited(beat());
+    if (state == AppLifecycleState.resumed) {
+      unawaited(beat());
+      // Back from the phone's settings: location may be on now.
+      if (gps.problem != null) unawaited(gps.start(background: true, ask: false));
+    }
     if (state != AppLifecycleState.resumed) unawaited(radio.release()); // Never keep talking from a pocket.
   }
 
@@ -267,7 +277,7 @@ class MatchController extends ChangeNotifier with WidgetsBindingObserver {
     _gone = true;
     WidgetsBinding.instance.removeObserver(this);
     Settings.instance.removeListener(gps.retune);
-    for (final t in [_beat, _second, _hide, _batteryTimer]) {
+    for (final t in [_beat, _second, _hide, _batteryTimer, _pulse]) {
       t?.cancel();
     }
     final c = _channel;

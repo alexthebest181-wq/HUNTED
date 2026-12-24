@@ -22,10 +22,12 @@ class RadioService extends ChangeNotifier {
   Timer? _retry;
   int _tries = 0;
   bool _wanted = false, _held = false, _gone = false;
+  DateTime _notBefore = DateTime(0);
 
+  /// Called on every match update, so it must be cheap: it respects the waiting time after a failure.
   Future<void> connect() async {
     _wanted = true;
-    if (link == RadioLink.on || link == RadioLink.connecting) return;
+    if (_gone || link == RadioLink.on || link == RadioLink.connecting || DateTime.now().isBefore(_notBefore)) return;
     _set(RadioLink.connecting);
     try {
       final t = await Api.function('radio', {'match': match, 'action': 'token'});
@@ -52,7 +54,7 @@ class RadioService extends ChangeNotifier {
     } on GameError catch (e) {
       error = '$e';
       if (e.code == 'RADIO_NOT_CONFIGURED' || e.code == 'NO_RADIO') {
-        _wanted = false;
+        _notBefore = DateTime.now().add(const Duration(minutes: 1));
         _set(RadioLink.unavailable);
       } else {
         _lost();
@@ -70,8 +72,10 @@ class RadioService extends ChangeNotifier {
     Cue.radioStatic(false);
     _set(RadioLink.off);
     if (!_wanted) return;
+    final wait = Duration(seconds: [2, 4, 8, 15][_tries.clamp(0, 3)]);
+    _notBefore = DateTime.now().add(wait);
     _retry?.cancel();
-    _retry = Timer(Duration(seconds: [2, 4, 8, 15][_tries.clamp(0, 3)]), connect);
+    _retry = Timer(wait + const Duration(milliseconds: 50), connect);
     _tries++;
   }
 
@@ -147,6 +151,7 @@ class RadioService extends ChangeNotifier {
 
   Future<void> disconnect() async {
     _wanted = _held = talking = false;
+    _notBefore = DateTime(0);
     _retry?.cancel();
     speakers = [];
     unawaited(Cue.radioStatic(false));

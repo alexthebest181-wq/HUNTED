@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart' hide Text;
 
 import '../core/lang.dart';
+import '../core/motion.dart';
 import '../core/theme.dart';
 import '../services/api.dart';
 import '../services/feedback.dart';
@@ -46,15 +47,15 @@ class _ResultsScreenState extends State<ResultsScreen> {
             child: Column(children: [
       Expanded(child: ListView(padding: const EdgeInsets.all(20), children: [
         const SizedBox(height: 12),
-        FittedBox(fit: BoxFit.scaleDown, child: Text(x['winner'] == 'survivor' ? 'SURVIVORS WIN' : 'KILLERS WIN', style: TextStyle(fontSize: 38, fontWeight: FontWeight.w900, letterSpacing: 1, color: won ? C.text : C.red))),
+        Rise(from: -24, child: FittedBox(fit: BoxFit.scaleDown, child: Text(x['winner'] == 'survivor' ? 'SURVIVORS WIN' : 'KILLERS WIN', style: TextStyle(fontSize: 38, fontWeight: FontWeight.w900, letterSpacing: 1, color: won ? C.text : C.red)))),
         const SizedBox(height: 4),
         Text('${won ? 'Victory' : 'Defeat'} after ${clock(x['duration'] as int)}', textAlign: TextAlign.center, style: TextStyle(color: C.dim, fontSize: 16)),
         const SizedBox(height: 24),
-        Row(children: [
-          Expanded(child: Panel(accent: C.violet, child: Column(children: [Text('+${x['xp']}', style: const TextStyle(fontSize: 30, fontWeight: FontWeight.w900)), const Label('XP earned')]))),
+        Rise(order: 2, child: Row(children: [
+          Expanded(child: Panel(accent: C.violet, child: Column(children: [Count(x['xp'] as int, from: 0, prefix: '+', style: const TextStyle(fontSize: 30, fontWeight: FontWeight.w900)), const Label('XP earned')]))),
           const SizedBox(width: 12),
-          Expanded(child: Panel(accent: C.gold, child: Column(children: [Text('+${x['coins']}', style: const TextStyle(fontSize: 30, fontWeight: FontWeight.w900, color: C.gold)), const Label('Coins earned')]))),
-        ]),
+          Expanded(child: Panel(accent: C.gold, child: Column(children: [Count(x['coins'] as int, from: 0, prefix: '+', style: const TextStyle(fontSize: 30, fontWeight: FontWeight.w900, color: C.gold)), const Label('Coins earned')]))),
+        ])),
         const SizedBox(height: 12),
         Panel(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           if (up)
@@ -62,7 +63,7 @@ class _ResultsScreenState extends State<ResultsScreen> {
           else
             Text('Level ${l['level']}', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
           const SizedBox(height: 10),
-          TweenAnimationBuilder<double>(tween: Tween(begin: 0, end: (l['xp'] as num) / (l['needed'] as num)), duration: const Duration(milliseconds: 1100), curve: Curves.easeOutCubic, builder: (_, v, _) => Bar(v, height: 12)),
+          Bar((l['xp'] as num) / (l['needed'] as num), height: 12, from: 0, ms: 1100),
           const SizedBox(height: 6), Label('${l['xp']} of ${l['needed']} XP to the next level'),
         ])),
         const SizedBox(height: 24),

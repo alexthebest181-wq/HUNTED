@@ -4,8 +4,9 @@
 
 - **Server rules, on real Postgres 17 (175 checks):** accounts, levels, parties, limits, random teams and roles, phases, GPS jitter, boundary, disconnects, objectives, sabotage, all ten items, radio disruption, tagging, Last Chance, extraction, win conditions, rewards paid once, achievements, and what each team can and cannot see.
 - **Edge Functions:** type-checked; safe-spot selection is unit tested.
-- **App (35 tests):** every puzzle, and the main screens in English and Bulgarian, driven by answers captured from the real rules, including a small phone with large text.
+- **App (41 tests):** every puzzle, a match ending or a player being caught while a sheet is open, a lost connection while a puzzle is sent, double taps, and the main screens in English and Bulgarian, driven by answers captured from the real rules, including a small phone with large text.
 - **Live server (19 checks, 24 December 2026):** sign-in, profiles, party by code, live updates, real map spots, starting a match, positions, picture upload and access limits, using `supabase/tests/live_check.ts`.
+- **One full match on the live server (24 December 2026):** four simulated phones played preparation, photo clue, hunt, sabotage, clue box, shop, decoy, seven kinds of puzzle, tagging, extraction, results, rewards and history, using `supabase/tests/full_match.ts`. 728 position reports, none failed, typical answer 0.1 s.
 - **APK:** every GitHub build checks that the finished APK contains the permissions the game needs.
 
 ## Not tested yet

@@ -40,6 +40,9 @@ android {
         }
     }
 
+    // Phones use ARM. Some libraries also bring 21 MB of PC emulator files, which the app cannot run on anyway.
+    packaging { jniLibs { excludes += listOf("lib/x86/**", "lib/x86_64/**") } }
+
     buildTypes {
         release {
             signingConfig = signingConfigs.getByName(if (storePath != null) "release" else "debug")
