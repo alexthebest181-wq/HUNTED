@@ -39,6 +39,13 @@ Map<String, dynamic> live(String k) {
   return fix(s)! as Map<String, dynamic>;
 }
 
+/// The same Survivor after walking to the shop.
+Map<String, dynamic> atShop(Map<String, dynamic> s) => {
+      ...s,
+      'shop_at': {'lat': s['lat'], 'lng': s['lng'], 'in_range': true},
+      'objectives': [for (final o in s['objectives'] as List) {...o as Map, 'in_range': false}],
+    };
+
 final client = MockClient((r) async {
   final name = r.url.pathSegments.last;
   final body = r.body.isEmpty ? <String, dynamic>{} : jsonDecode(r.body) as Map<String, dynamic>;
@@ -151,7 +158,8 @@ void main() {
     answers['heartbeat'] = live('prep');
     await open(t, const MatchScreen('m'));
     expect(find.text('TAKE PHOTO'), findsOneWidget);
-    expect(find.text('SHOP'), findsNothing);
+    expect(find.text('ITEMS'), findsNothing);
+    expect(find.byIcon(Icons.storefront), findsNothing);
     await shoot(t, '09_prep');
     await close(t);
   });
@@ -163,7 +171,26 @@ void main() {
     expect(find.text('TAG'), findsNothing);
     expect(find.text('Danger is close'), findsOneWidget);
     await shoot(t, '10_survivor');
-    await t.tap(find.text('SHOP'));
+    // Far from the shop: bought items can be used, nothing can be bought.
+    expect(find.text('OPEN SHOP'), findsNothing);
+    await t.tap(find.text('ITEMS'));
+    for (var k = 0; k < 6; k++) {
+      await t.pump(const Duration(milliseconds: 120));
+    }
+    expect(find.text('CLOAK'), findsOneWidget);
+    expect(find.text('USE'), findsOneWidget);
+    expect(find.text('BUY'), findsNothing);
+    await t.tap(find.byTooltip('Close'));
+    await t.pump(const Duration(milliseconds: 600));
+    await t.pump(const Duration(milliseconds: 600));
+    await t.tap(find.byIcon(Icons.storefront));
+    await t.pump(const Duration(milliseconds: 400));
+    expect(t.widget<FilledButton>(find.widgetWithText(FilledButton, 'OPEN SHOP')).onPressed, isNull, reason: 'too far away');
+    await close(t);
+    // Standing at the shop.
+    answers['heartbeat'] = atShop(live('survivor'));
+    await open(t, const MatchScreen('m'));
+    await t.tap(find.text('OPEN SHOP'));
     for (var k = 0; k < 6; k++) {
       await t.pump(const Duration(milliseconds: 120));
     }
@@ -173,9 +200,9 @@ void main() {
     await t.tap(find.widgetWithText(OutlinedButton, 'BUY').first);
     await t.pump(const Duration(milliseconds: 50));
     expect(calls.any((c) => c.$1 == 'buy_item' && c.$2['m'] == 'm' && c.$2['item'] == 'decoy'), isTrue);
-    await t.tap(find.byTooltip('Close'));
-    await t.pump(const Duration(milliseconds: 600));
-    await t.pump(const Duration(milliseconds: 600));
+    await close(t);
+    answers['heartbeat'] = live('survivor');
+    await open(t, const MatchScreen('m'));
     final o = ((s as Map)['objectives'] as List).firstWhere((x) => (x as Map)['in_range'] == true && x['done'] != true) as Map;
     answers['start_objective'] = {'objective': o['id'], 'kind': 'circuit_adv', 'puzzle': {'n': 5, 'tiles': [10, 12, 5, 3, 6, 3, 5, 9, 5, 3, 5, 3, 6, 10, 5, 3, 5, 3, 5, 9, 5, 3, 5, 3, 3]}, 'solved': false, 'active': 0, 'required': 25};
     await t.tap(find.text('START'));
@@ -192,7 +219,8 @@ void main() {
     answers['heartbeat'] = live('killer');
     await open(t, const MatchScreen('m'));
     expect(find.text('TAG'), findsOneWidget);
-    expect(find.text('SHOP'), findsNothing);
+    expect(find.text('ITEMS'), findsNothing);
+    expect(find.byIcon(Icons.storefront), findsNothing, reason: 'killers never see the shop');
     expect(find.text('THE HUNT HAS BEGUN'), findsNothing, reason: 'old events are not news after joining');
     await shoot(t, '13_killer');
     await close(t);
@@ -259,7 +287,16 @@ void main() {
       answers['heartbeat'] = live(k);
       await check(const MatchScreen('m'), k);
       if (k == 'survivor') {
-        await t.tap(find.text('МАГАЗИН'));
+        await t.tap(find.text('ПРЕДМЕТИ'));
+        for (var n = 0; n < 6; n++) {
+          await t.pump(const Duration(milliseconds: 120));
+        }
+        expect(t.takeException(), isNull);
+        expect(english(t), isEmpty, reason: 'items');
+        await close(t);
+        answers['heartbeat'] = atShop(live(k));
+        await check(const MatchScreen('m'), 'at_shop');
+        await t.tap(find.text('ОТВОРИ'));
         for (var n = 0; n < 6; n++) {
           await t.pump(const Duration(milliseconds: 120));
         }
@@ -315,14 +352,14 @@ void main() {
       await tiles();
       await shoot(t, 'map_${n + 3}_$k');
       if (k == 'survivor') {
-        await t.tap(find.text('SHOP'));
+        await close(t);
+        answers['heartbeat'] = atShop(move(live(k))! as Map<String, dynamic>);
+        await open(t, const MatchScreen('m'));
         await tiles();
-        await shoot(t, 'map_7_shop');
-        await t.tap(find.byTooltip('Close'));
+        await shoot(t, 'map_7_at_shop');
+        await t.tap(find.text('OPEN SHOP'));
         await tiles();
-        await t.tap(find.text('SURVIVOR'));
-        await tiles();
-        await shoot(t, 'map_8_team');
+        await shoot(t, 'map_8_shop');
       }
       await close(t);
     }

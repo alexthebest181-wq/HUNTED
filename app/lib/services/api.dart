@@ -28,7 +28,7 @@ class GameError implements Exception {
     'WRONG_PHASE': 'Not in this phase.', 'WRONG_TEAM': 'Your team cannot do that.', 'OUTSIDE_AREA': 'Return to the playing area first.',
     'TOO_FAR': 'Get within 5 metres.', 'ALREADY_DONE': 'Already completed.', 'SABOTAGED': 'This objective is sabotaged.',
     'NO_SESSION': 'Start the objective again.', 'COOLDOWN': 'Not ready yet.', 'NOTHING_TO_SABOTAGE': 'Nothing can be sabotaged right now.',
-    'WEAK_GPS': 'GPS is too weak here.', 'NOT_ENOUGH_COINS': 'Not enough coins.', 'ALREADY_BOUGHT': 'One per match.',
+    'WEAK_GPS': 'GPS is too weak here.', 'NOT_ENOUGH_COINS': 'Not enough coins.', 'NOT_AT_SHOP': 'Walk to the shop on the map to buy.', 'ALREADY_BOUGHT': 'One per match.',
     'NOT_OWNED': 'You do not have that.', 'ALREADY_USED': 'Already used.', 'PICK_OBJECTIVE': 'Pick an objective first.',
     'NOT_DISRUPTED': 'The radio is not disrupted.', 'NOT_SABOTAGED': 'That objective is not sabotaged.',
     'AUTOMATIC': 'This works by itself when you are tagged.', 'NO_FREE_SPOT': 'No free safe spot left.', 'BAD_MESSAGE': 'Write 1 to 80 characters.',

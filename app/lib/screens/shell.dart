@@ -216,6 +216,7 @@ class _Play extends StatelessWidget {
           '4 to 15 players. Teams and roles are random.',
           '3 minutes to prepare. Survivors spread out and may leave photo clues. Killers stay put.',
           '15 minutes to hunt. Survivors complete 6 objectives, 2 of them hard, then hold the extraction zone.',
+              'The shop is at a random spot on the map. Survivors must walk there to buy items.',
           'Killers must catch every Survivor first. A tag is a button press at about 2 metres. Never touch anyone.',
         ])
           Padding(padding: const EdgeInsets.only(bottom: 10), child: Text(t, style: TextStyle(color: C.dim, height: 1.4))),

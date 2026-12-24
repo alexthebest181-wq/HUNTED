@@ -28,6 +28,7 @@ class _MatchScreenState extends State<MatchScreen> {
   final mover = MapMover();
   String? selected; // objective id
   bool leaving = false, working = false;
+  static const _shopId = 'shop';
 
   @override
   void initState() {
@@ -112,6 +113,7 @@ class _MatchScreenState extends State<MatchScreen> {
             MapPin(at(o), _Pin(m.left(o['sabotaged_until']) > 0 ? Icons.flash_off : o['shielded'] == true ? Icons.shield : o['hard'] == true ? Icons.star : m.survivor ? Icons.circle : Icons.inventory_2,
                 m.left(o['sabotaged_until']) > 0 ? const Color(0xFF6B5C78) : o['hard'] == true ? C.wine : C.red, on: selected == o['id']),
                 size: 46, label: '${o['hard'] == true ? 'Hard objective' : 'Objective'}${m.left(o['sabotaged_until']) > 0 ? ', sabotaged' : ''}', onTap: () => setState(() => selected = o['id'] as String)),
+        if (s['shop_at'] is Map) MapPin(at(Map.from(s['shop_at'] as Map)), _Pin(Icons.storefront, const Color(0xFF9A6A12), on: selected == _shopId), size: 46, label: 'Shop', onTap: () => setState(() => selected = _shopId)),
         if (ex != null) MapPin(at(Map.from(ex)), const _Pin(Icons.exit_to_app, C.teal), size: 46, label: 'Extraction'),
         for (final t in m.list('teammates')) MapPin(at(t), _Mate('${t['name']}', '${t['range']}'), size: 76, label: '${t['name']}, ${t['range']}'),
         if (pos != null) MapPin((lat: pos.latitude, lng: pos.longitude), Container(margin: const EdgeInsets.all(8), decoration: BoxDecoration(shape: BoxShape.circle, color: m.survivor ? C.violet : C.red, border: Border.all(color: Colors.white, width: 3))), size: 36, label: 'You'),
@@ -159,7 +161,8 @@ class _MatchScreenState extends State<MatchScreen> {
     for (final x in list) {
       if (x['done'] != true && x['id'] == selected) o = x;
     }
-    if (o == null) {
+    final shop = s['shop_at'] as Map?, atShop = shop?['in_range'] == true;
+    if (o == null && selected != _shopId) {
       for (final x in list) {
         if (x['done'] != true && x['in_range'] == true) o = x;
       }
@@ -173,12 +176,13 @@ class _MatchScreenState extends State<MatchScreen> {
                 padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
                 child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                   if (!hunt) Text(m.survivor ? 'Spread out. Photos you take become old clues for the Killers.' : 'Stay where you are. The hunt starts when the timer ends.', textAlign: TextAlign.center, style: TextStyle(color: C.dim)),
+                  if (shop != null && (atShop || selected == _shopId)) Padding(padding: EdgeInsets.only(bottom: o == null ? 0 : 8), child: _shopRow(atShop)),
                   if (o != null) _objective(o),
                   if (hunt && m.survivor && s['extraction'] != null && o == null) Text((s['extraction'] as Map)['holding'] == true ? 'Hold this position. Do not leave the zone.' : 'Reach the extraction zone and stay inside it.', textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.w700, color: C.teal)),
                   const SizedBox(height: 8),
                   Row(children: [
                     if (!hunt && m.survivor) Expanded(child: FilledButton.icon(onPressed: working ? null : _camera, icon: const Icon(Icons.photo_camera), label: const Text('TAKE PHOTO'))),
-                    if (hunt && m.survivor) Expanded(child: OutlinedButton.icon(onPressed: _shop, icon: const Icon(Icons.storefront), label: const FittedBox(child: Text('SHOP')))),
+                    if (hunt && m.survivor) Expanded(child: OutlinedButton.icon(onPressed: () => _items(false), icon: const Icon(Icons.backpack_outlined), label: const FittedBox(child: Text('ITEMS')))),
                     if (hunt && !m.survivor) ...[
                       Expanded(flex: 3, child: SizedBox(height: 64, child: FilledButton(onPressed: m.tagging ? null : m.tag, child: FittedBox(child: Text(m.tagging ? 'CHECKING' : 'TAG', style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900, letterSpacing: 3)))))),
                       const SizedBox(width: 8),
@@ -191,6 +195,15 @@ class _MatchScreenState extends State<MatchScreen> {
                   ]),
                 ]))));
   }
+
+  Widget _shopRow(bool near) => Row(children: [
+        const Icon(Icons.storefront, color: C.gold), const SizedBox(width: 10),
+        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          const Text('Shop', style: TextStyle(fontWeight: FontWeight.w800)),
+          Label(near ? 'You are in range' : 'Get within 5 metres'),
+        ])),
+        FilledButton(onPressed: near ? () => _items(true) : null, child: const Text('OPEN SHOP')),
+      ]);
 
   Widget _objective(Json o) {
     final sab = m.left(o['sabotaged_until']), near = o['in_range'] == true;
@@ -245,8 +258,8 @@ class _MatchScreenState extends State<MatchScreen> {
 
   Future<void> _ability() async {
     final role = m.s!['role'] as Map;
-    if ((role['id'] == 'engineer' || role['id'] == 'hacker') && selected == null) return m.say('Tap an objective on the map first.');
-    final r = await m.act(() => Api.map('use_ability', {'m': m.id, 'target': selected}));
+    if ((role['id'] == 'engineer' || role['id'] == 'hacker') && _objectiveId == null) return m.say('Tap an objective on the map first.');
+    final r = await m.act(() => Api.map('use_ability', {'m': m.id, 'target': _objectiveId}));
     if (r == null || !mounted) return;
     if (r['objective'] != null) {
       setState(() => selected = r['objective'] as String);
@@ -267,7 +280,9 @@ class _MatchScreenState extends State<MatchScreen> {
         ]));
       }));
 
-  void _shop() => showModalBottomSheet<void>(context: context, isScrollControlled: true, builder: (_) => FractionallySizedBox(heightFactor: .75, child: _MatchShop(m, () => selected)));
+  /// The shop (buy, only while standing there) or the player's own items (use, anywhere).
+  void _items(bool store) => showModalBottomSheet<void>(context: context, isScrollControlled: true, builder: (_) => FractionallySizedBox(heightFactor: .75, child: _MatchShop(m, () => _objectiveId, store)));
+  String? get _objectiveId => selected == _shopId ? null : selected;
 }
 
 class _Pin extends StatelessWidget {
@@ -392,9 +407,10 @@ class _PuzzleSheetState extends State<_PuzzleSheet> {
 }
 
 class _MatchShop extends StatefulWidget {
-  const _MatchShop(this.m, this.selected);
+  const _MatchShop(this.m, this.selected, this.store);
   final MatchController m;
   final String? Function() selected;
+  final bool store;
   @override
   State<_MatchShop> createState() => _MatchShopState();
 }
@@ -437,15 +453,18 @@ class _MatchShopState extends State<_MatchShop> {
   Widget build(BuildContext context) => ListenableBuilder(
       listenable: widget.m,
       builder: (_, _) {
-        final coins = (widget.m.s?['coins'] as num?) ?? 0, items = widget.m.list('shop');
+        final coins = (widget.m.s?['coins'] as num?) ?? 0, store = widget.store, items = [for (final i in widget.m.list('shop')) if (store || i['bought'] == true) i];
+        final near = (widget.m.s?['shop_at'] as Map?)?['in_range'] == true;
         return Column(children: [
           Padding(padding: const EdgeInsets.fromLTRB(20, 14, 8, 6), child: Row(children: [
-            const Expanded(child: Text('Survivor shop', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900))),
+            Expanded(child: Text(store ? 'Survivor shop' : 'Your items', style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900))),
             const Icon(Icons.toll, size: 20, color: C.gold), const SizedBox(width: 6), Text('$coins', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 17)),
             IconButton(tooltip: tr('Close'), onPressed: () => Navigator.pop(context), icon: const Icon(Icons.close)),
           ])),
           if (widget.m.notice != null) Text(widget.m.notice!.text, style: const TextStyle(color: C.gold)),
-          Expanded(child: ListView.separated(padding: const EdgeInsets.fromLTRB(20, 4, 20, 20), itemCount: items.length, separatorBuilder: (_, _) => const Divider(height: 20), itemBuilder: (_, n) {
+          if (store && !near) Container(width: double.infinity, margin: const EdgeInsets.fromLTRB(20, 4, 20, 8), padding: const EdgeInsets.all(12), color: const Color(0xFF4A3B12), child: const Text('You left the shop. Go back to buy.', style: TextStyle(fontWeight: FontWeight.w700))),
+          if (!store && items.isEmpty) Expanded(child: Center(child: Padding(padding: const EdgeInsets.all(28), child: Text('You have no items yet. Walk to the shop on the map to buy some.', textAlign: TextAlign.center, style: TextStyle(color: C.dim, height: 1.4)))))
+          else Expanded(child: ListView.separated(padding: const EdgeInsets.fromLTRB(20, 4, 20, 20), itemCount: items.length, separatorBuilder: (_, _) => const Divider(height: 20), itemBuilder: (_, n) {
             final i = items[n], bought = i['bought'] == true, used = i['used'] == true, price = i['price'] as int, placed = (i['data'] as Map?)?['until'];
             return Row(children: [
               Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -456,7 +475,7 @@ class _MatchShopState extends State<_MatchShop> {
               if (used) Icon(Icons.check, semanticLabel: tr('Used'))
               else if (bought && i['id'] == 'last_chance') Icon(Icons.shield, color: C.teal, semanticLabel: tr('Active until needed'))
               else if (bought) FilledButton(onPressed: busy != null ? null : () => _use(i), child: Text(placed != null ? 'TRIGGER' : i['id'] == 'decoy' ? 'PLACE' : 'USE'))
-              else OutlinedButton(onPressed: busy != null || coins < price ? null : () => _buy(i), child: const Text('BUY')),
+              else OutlinedButton(onPressed: busy != null || coins < price || !near ? null : () => _buy(i), child: const Text('BUY')),
             ]);
           })),
         ]);

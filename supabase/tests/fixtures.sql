@@ -9,7 +9,7 @@ do $$ declare m uuid; s uuid; k uuid; o uuid; mt game.matches; begin
   perform t.be(s); insert into t.out values('prep',t.gps(m,s,0)); perform public.add_photo(m,m||'/'||s||'/a.jpg');
   perform t.skip(m,185); update game.profiles set coins=430 where id=s;
   for o in select id from game.objectives where match_id=m and team='survivor' order by hard limit 3 loop perform t.complete(m,o,s); end loop;
-  update game.players set last_seen=clock_timestamp() where match_id=m; perform t.be(s); perform public.buy_item(m,'cloak'); perform public.buy_item(m,'last_chance');
+  update game.players set last_seen=clock_timestamp() where match_id=m; update game.matches set shop_lat=45+30/111320.0,shop_lng=25-32/78700.0 where id=m; perform t.shop(m,s); perform t.be(s); perform public.buy_item(m,'cloak'); perform public.buy_item(m,'last_chance');
   perform t.put(m,s,45,25); perform t.put(m,k,45+20/111320.0,25); perform t.put(m,t.surv(m,2),45,25+15/78700.0);
   update game.objectives set lat=45,lng=25 where id=(select id from game.objectives where match_id=m and team='survivor' and done_at is null and hard limit 1);
   update game.traces set visible_at=clock_timestamp()-interval '1 second';

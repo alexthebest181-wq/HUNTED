@@ -29,6 +29,8 @@ end $$;
 create function t.put(m uuid, u uuid, la float8, lo float8) returns void language sql as $$
   insert into game.positions(match_id,user_id,lat,lng,acc,fix_at,samples,anchor_lat,anchor_lng,crumb_at) values(m,u,la,lo,4,clock_timestamp()-interval '0.1 seconds',5,la,lo,clock_timestamp())
   on conflict(match_id,user_id) do update set lat=excluded.lat,lng=excluded.lng,acc=4,fix_at=excluded.fix_at,samples=5,rejects=0 $$;
+create function t.shop(m uuid, u uuid, north float8 default 0) returns void language sql as $$
+  select t.put(m,u,shop_lat+north/111320,shop_lng) from game.matches where id=m $$;
 create function t.gps(m uuid, u uuid, north float8, acc real default 5) returns jsonb language plpgsql as $$
 begin perform t.be(u); perform pg_sleep(0.002); return public.heartbeat(m,45+north/111320,25,acc,0,false); end $$;
 create function t.answer(o uuid, u uuid) returns jsonb language plpgsql as $$

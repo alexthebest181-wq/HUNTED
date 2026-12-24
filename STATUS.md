@@ -2,7 +2,7 @@
 
 ## Tested automatically
 
-- **Server rules, on real Postgres 17 (169 checks):** accounts, levels, parties, limits, random teams and roles, phases, GPS jitter, boundary, disconnects, objectives, sabotage, all ten items, radio disruption, tagging, Last Chance, extraction, win conditions, rewards paid once, achievements, and what each team can and cannot see.
+- **Server rules, on real Postgres 17 (175 checks):** accounts, levels, parties, limits, random teams and roles, phases, GPS jitter, boundary, disconnects, objectives, sabotage, all ten items, radio disruption, tagging, Last Chance, extraction, win conditions, rewards paid once, achievements, and what each team can and cannot see.
 - **Edge Functions:** type-checked; safe-spot selection is unit tested.
 - **App (35 tests):** every puzzle, and the main screens in English and Bulgarian, driven by answers captured from the real rules, including a small phone with large text.
 - **Live server (19 checks, 24 December 2026):** sign-in, profiles, party by code, live updates, real map spots, starting a match, positions, picture upload and access limits, using `supabase/tests/live_check.ts`.
@@ -26,7 +26,7 @@ These need an email sender, a LiveKit project or real phones:
 - **Radio ping:** the confirm step during a disruption is enforced by the app. A modified app could talk without creating the ping. It still could not hear the other team.
 - **Preparation:** the app warns a Killer who moves. No app can physically stop them.
 - **Map data for safe spots** is downloaded by the host's phone, because the free public map server refuses cloud servers.
-- **Safe spots** come from OpenStreetMap walking paths and may be wrong. The host must check them. A match cannot start with fewer than 14.
+- **Safe spots** come from OpenStreetMap walking paths and may be wrong. The host must check them. A match cannot start with fewer than 15.
 - **Public map servers** are for light use. Before releasing widely, set `MAP_TILE_URL`, `OVERPASS_URL` and `ROUTING_URL` to a paid or self-hosted service.
 
 ## Design decisions where the brief was open
@@ -34,6 +34,7 @@ These need an email sender, a LiveKit project or real phones:
 - **Sabotage** hits a random unfinished objective, because Killers may not know where objectives are.
 - **Digital activity** means rough circles shown to Killers 45 seconds late, created by finished objectives, items and abilities. Cloak stops them, Ghost blurs them, Decoy fakes them.
 - **Killer objectives** are clue boxes that show one rough, minute-old area. The Tracker gets two.
+- **The shop is a place.** Each match puts it on one random safe spot. Only Survivors see it, and they must stand within 5 m (plus up to 3 m) to buy. Bought items work anywhere. Change the distance with `shop_radius` in `game.config`.
 - **Objective time:** solving the puzzle is not enough; 15 seconds (25 for hard) must pass in range. Accelerator, Engineer and Locksmith shorten that time.
 - **Match end rewards** (25 coins for finishing, 50 for winning) are proposals.
 - **Away for 3 minutes** counts as out, so a lost phone cannot stall a match.

@@ -33,6 +33,13 @@ do $$ declare m uuid; s uuid; s2 uuid; k uuid; o game.objectives; o2 game.object
   perform t.be(s); perform t.put(m,s,o2.lat,o2.lng); perform t.fails(format('select public.start_objective(%L,%L)',m,o2.id),'SABOTAGED','sabotaged objective blocked');
   perform t.ok((select x->>'sabotaged_until' from jsonb_array_elements(public.match_state(m)->'objectives') x where x->>'id'=o2.id::text) is not null,'survivors see the sabotage');
   -- shop
+  j := public.match_state(m); perform t.ok(j->'shop_at'->>'in_range'='false' and jsonb_array_length(j->'shop')=10,'survivors see where the shop is');
+  perform t.ok((select game.dist(x.shop_lat,x.shop_lng,x.lat,x.lng)<=x.radius and not exists(select 1 from game.objectives z where z.match_id=m and game.dist(z.lat,z.lng,x.shop_lat,x.shop_lng)<5)
+    and not exists(select 1 from jsonb_array_elements(x.points) q where game.dist((q->>0)::float8,(q->>1)::float8,x.shop_lat,x.shop_lng)<5) from game.matches x where x.id=m),'shop is inside the area and on no objective or extraction spot');
+  update game.profiles set coins=500 where id=s; perform t.shop(m,s,12); perform t.fails(format('select public.buy_item(%L,''cloak'')',m),'NOT_AT_SHOP','cannot buy 12 metres away');
+  perform t.ok((select coins from game.profiles where id=s)=500 and not exists(select 1 from game.match_items where match_id=m),'buying from afar costs nothing');
+  perform t.be(k); perform t.ok(public.match_state(m)->'shop_at' is null and not exists(select 1 from game.matches x, jsonb_path_query(public.match_state(m),'$.** ? (@.lat != null)') q where x.id=m and jsonb_typeof(q)='object' and (q->>'lat')::float8=x.shop_lat and (q->>'lng')::float8=x.shop_lng),'killers are never told where the shop is'); perform t.be(s);
+  perform t.shop(m,s,3); perform t.ok(public.match_state(m)->'shop_at'->>'in_range'='true','standing at the shop');
   update game.profiles set coins=0 where id=s; perform t.fails(format('select public.buy_item(%L,''cloak'')',m),'NOT_ENOUGH_COINS','no coins, no item');
   perform t.ok(not exists(select 1 from game.match_items where match_id=m),'failed purchase leaves nothing');
   update game.profiles set coins=2000 where id in(s,s2);
@@ -41,6 +48,7 @@ do $$ declare m uuid; s uuid; s2 uuid; k uuid; o game.objectives; o2 game.object
   perform t.ok((select coins from game.profiles where id=s)=800,'all ten items cost 1200'); perform t.fails(format('select public.buy_item(%L,''cloak'')',m),'ALREADY_BOUGHT','one of each per match');
   perform t.ok((select sum(amount) from game.coin_ledger where user_id=s and reason like 'item:%')=-1200,'purchases are in the ledger');
   perform t.be(k); perform t.fails(format('select public.buy_item(%L,''cloak'')',m),'WRONG_TEAM','killers cannot use the survivor shop'); perform t.be(s);
+  perform t.put(m,s,o2.lat,o2.lng);
   perform public.use_item(m,'override',o2.id); perform t.ok((select sabotaged_until is null from game.objectives where id=o2.id),'Override clears sabotage'); perform t.fails(format('select public.use_item(%L,''override'',%L)',m,o2.id),'ALREADY_USED','items are single use');
   perform public.use_item(m,'accelerator'); perform public.use_item(m,'contract'); perform public.start_objective(m,o2.id);
   perform t.ok((select required=(case when o2.hard then 12.5 else 7.5 end) from game.sessions where objective_id=o2.id and user_id=s),'Accelerator halves the time');

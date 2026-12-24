@@ -1,9 +1,9 @@
 {
     "prep": {
-        "id": "e9018385-c45c-43d8-ab3f-a0d6684324b8",
+        "id": "d65fbd06-0f06-45c7-908d-cf4fd354873f",
         "lat": 45,
         "lng": 25,
-        "now": "2026-12-23T11:36:45.412466+02:00",
+        "now": "2026-12-24T11:19:44.453787+02:00",
         "role": {
             "id": "engineer",
             "name": "Engineer",
@@ -128,8 +128,8 @@
         "gps_ok": true,
         "radius": 100,
         "status": "alive",
-        "ends_at": "2026-12-23T11:54:45.365375+02:00",
-        "hunt_at": "2026-12-23T11:39:45.365375+02:00",
+        "ends_at": "2026-12-24T11:37:44.407234+02:00",
+        "hunt_at": "2026-12-24T11:22:44.407234+02:00",
         "session": null,
         "contract": false,
         "progress": {
@@ -139,7 +139,7 @@
             "need_hard": 2,
             "extraction": false
         },
-        "ble_token": "fbd5f03a-e013-4bef-bf75-25886070e42f",
+        "ble_token": "ac34e118-914b-465b-9e24-d9aeb06f5c50",
         "proximity": 0,
         "team_list": [
             {
@@ -151,7 +151,7 @@
             },
             {
                 "me": false,
-                "name": "Player_3",
+                "name": "Player_2",
                 "role": null,
                 "avatar": null,
                 "status": "active"
@@ -193,10 +193,10 @@
         "disrupted_until": null
     },
     "killer": {
-        "id": "e9018385-c45c-43d8-ab3f-a0d6684324b8",
+        "id": "d65fbd06-0f06-45c7-908d-cf4fd354873f",
         "lat": 45,
         "lng": 25,
-        "now": "2026-12-23T11:36:45.58284+02:00",
+        "now": "2026-12-24T11:19:44.642752+02:00",
         "role": {
             "id": "disrupter",
             "name": "Communication Disrupter",
@@ -226,7 +226,7 @@
             {
                 "lat": 45,
                 "lng": 25,
-                "path": "e9018385-c45c-43d8-ab3f-a0d6684324b8/00000000-0000-4000-8000-000000000001/a.jpg",
+                "path": "d65fbd06-0f06-45c7-908d-cf4fd354873f/00000000-0000-4000-8000-000000000001/a.jpg",
                 "minutes_ago": 4
             }
         ],
@@ -235,25 +235,25 @@
         "traces": [
             {
                 "id": 1,
-                "lat": 44.9999053340412,
-                "lng": 24.99959957981475,
+                "lat": 44.999941162456274,
+                "lng": 24.999871607614672,
                 "radius": 30
             },
             {
                 "id": 2,
-                "lat": 44.99997855337016,
-                "lng": 25.000452067579733,
+                "lat": 45.00024309226185,
+                "lng": 25.000004164424002,
                 "radius": 30
             },
             {
                 "id": 3,
-                "lat": 44.99969999906476,
-                "lng": 24.999622255279036,
+                "lat": 44.99996949241726,
+                "lng": 25.00038449802134,
                 "radius": 30
             }
         ],
-        "ends_at": "2026-12-23T11:51:40.365375+02:00",
-        "hunt_at": "2026-12-23T11:36:40.365375+02:00",
+        "ends_at": "2026-12-24T11:34:39.407234+02:00",
+        "hunt_at": "2026-12-24T11:19:39.407234+02:00",
         "session": null,
         "progress": {
             "done": 3,
@@ -266,7 +266,7 @@
         "team_list": [
             {
                 "me": true,
-                "name": "Player_2",
+                "name": "Player_3",
                 "role": "Communication Disrupter",
                 "avatar": null,
                 "status": "active"
@@ -276,34 +276,34 @@
         ],
         "objectives": [
             {
-                "id": "9339d672-9917-41a4-b149-dffa63acd4b2",
-                "lat": 44.9998023715415,
+                "id": "3ec263bb-047d-45e8-b9f0-0d9e317b72cc",
+                "lat": 45.000071864894,
                 "lng": 25.000482753461824,
                 "done": false,
                 "hard": false,
-                "kind": "signal",
-                "in_range": false,
-                "shielded": false,
-                "sabotaged_until": null
-            },
-            {
-                "id": "6a18e62f-09d6-47ec-8b44-8cda7c3cced9",
-                "lat": 45.000071864894,
-                "lng": 25.000101632307754,
-                "done": false,
-                "hard": false,
-                "kind": "container",
-                "in_range": false,
-                "shielded": false,
-                "sabotaged_until": null
-            },
-            {
-                "id": "173ef3e6-8475-4a61-a8e3-67c9f28517fd",
-                "lat": 44.9998023715415,
-                "lng": 25.000101632307754,
-                "done": false,
-                "hard": false,
                 "kind": "circuit",
+                "in_range": false,
+                "shielded": false,
+                "sabotaged_until": null
+            },
+            {
+                "id": "1e5c33a7-b724-4fb5-b6e5-8676df08295c",
+                "lat": 44.99993711821775,
+                "lng": 24.99991107173072,
+                "done": false,
+                "hard": false,
+                "kind": "memory",
+                "in_range": false,
+                "shielded": false,
+                "sabotaged_until": null
+            },
+            {
+                "id": "b6b7187c-350b-4544-bc79-affa8f582ce4",
+                "lat": 45.00020661157025,
+                "lng": 24.999529950576644,
+                "done": false,
+                "hard": false,
+                "kind": "signal",
                 "in_range": false,
                 "shielded": false,
                 "sabotaged_until": null
@@ -320,10 +320,10 @@
         "sabotage_ready_at": null
     },
     "survivor": {
-        "id": "e9018385-c45c-43d8-ab3f-a0d6684324b8",
+        "id": "d65fbd06-0f06-45c7-908d-cf4fd354873f",
         "lat": 45,
         "lng": 25,
-        "now": "2026-12-23T11:36:45.566832+02:00",
+        "now": "2026-12-24T11:19:44.625212+02:00",
         "role": {
             "id": "engineer",
             "name": "Engineer",
@@ -475,9 +475,14 @@
         "gps_ok": true,
         "radius": 100,
         "status": "alive",
-        "ends_at": "2026-12-23T11:51:40.365375+02:00",
-        "hunt_at": "2026-12-23T11:36:40.365375+02:00",
+        "ends_at": "2026-12-24T11:34:39.407234+02:00",
+        "hunt_at": "2026-12-24T11:19:39.407234+02:00",
         "session": null,
+        "shop_at": {
+            "lat": 45.0002694933525,
+            "lng": 24.999593392630242,
+            "in_range": false
+        },
         "contract": false,
         "progress": {
             "done": 3,
@@ -486,7 +491,7 @@
             "need_hard": 2,
             "extraction": false
         },
-        "ble_token": "fbd5f03a-e013-4bef-bf75-25886070e42f",
+        "ble_token": "ac34e118-914b-465b-9e24-d9aeb06f5c50",
         "proximity": 2,
         "team_list": [
             {
@@ -498,7 +503,7 @@
             },
             {
                 "me": false,
-                "name": "Player_3",
+                "name": "Player_2",
                 "role": null,
                 "avatar": null,
                 "status": "active"
@@ -529,37 +534,15 @@
             {
                 "lat": 45,
                 "lng": 25.000190597204575,
-                "name": "Player_3",
+                "name": "Player_2",
                 "range": "Nearby"
             }
         ],
         "extraction": null,
         "objectives": [
             {
-                "id": "11bfbcac-e1da-488d-a103-2d2cc07b2b47",
-                "lat": 44.9998023715415,
-                "lng": 24.999529950576644,
-                "done": true,
-                "hard": false,
-                "kind": null,
-                "in_range": false,
-                "shielded": false,
-                "sabotaged_until": null
-            },
-            {
-                "id": "de24e187-bf85-4cb3-8121-e38beb7dc9dd",
+                "id": "3b5eae52-cca3-4be3-9b18-5dfdf56dcc47",
                 "lat": 45.000071864894,
-                "lng": 24.999720511153683,
-                "done": true,
-                "hard": false,
-                "kind": null,
-                "in_range": false,
-                "shielded": false,
-                "sabotaged_until": null
-            },
-            {
-                "id": "f4859400-56bb-4038-8b10-b83f130acb79",
-                "lat": 44.99993711821775,
                 "lng": 25.00029219288479,
                 "done": true,
                 "hard": false,
@@ -569,8 +552,41 @@
                 "sabotaged_until": null
             },
             {
-                "id": "9afb2646-49ee-4a3c-9e63-54087b67e836",
+                "id": "10dac74f-6981-4bcd-897f-3fc80e8d7154",
+                "lat": 44.99993711821775,
+                "lng": 25.000101632307754,
+                "done": true,
+                "hard": false,
+                "kind": null,
+                "in_range": false,
+                "shielded": false,
+                "sabotaged_until": null
+            },
+            {
+                "id": "70e41c39-70eb-4a32-b3d9-7b05e04c4b4e",
                 "lat": 45.00020661157025,
+                "lng": 25.000101632307754,
+                "done": true,
+                "hard": false,
+                "kind": null,
+                "in_range": false,
+                "shielded": false,
+                "sabotaged_until": null
+            },
+            {
+                "id": "aa499739-3c9f-4112-a051-487c3c6a3c86",
+                "lat": 45.00020661157025,
+                "lng": 25.000482753461824,
+                "done": false,
+                "hard": false,
+                "kind": null,
+                "in_range": false,
+                "shielded": false,
+                "sabotaged_until": null
+            },
+            {
+                "id": "0a0e5bcb-3100-4850-ae41-44bb6a2739f6",
+                "lat": 44.99993711821775,
                 "lng": 24.999720511153683,
                 "done": false,
                 "hard": false,
@@ -580,8 +596,8 @@
                 "sabotaged_until": null
             },
             {
-                "id": "480f49e0-1ee3-439c-bdf8-a4d2c1030c1f",
-                "lat": 44.99993711821775,
+                "id": "2e1ec249-0f2f-4a28-9b57-1fe391b2031e",
+                "lat": 44.9998023715415,
                 "lng": 25.000101632307754,
                 "done": false,
                 "hard": false,
@@ -591,18 +607,7 @@
                 "sabotaged_until": null
             },
             {
-                "id": "5d08d036-4da8-4a6f-a7f1-bf84e91fdeb5",
-                "lat": 45.000071864894,
-                "lng": 25.00029219288479,
-                "done": false,
-                "hard": false,
-                "kind": null,
-                "in_range": false,
-                "shielded": false,
-                "sabotaged_until": null
-            },
-            {
-                "id": "2825a4cd-49e7-4c7a-be15-135750d006ad",
+                "id": "dea0dd4a-66f8-470a-a983-f3df59cabaac",
                 "lat": 45,
                 "lng": 25,
                 "done": false,
@@ -613,31 +618,31 @@
                 "sabotaged_until": null
             },
             {
-                "id": "04949468-fc3d-41f9-a4cb-7a44681f02c2",
-                "lat": 45.00020661157025,
-                "lng": 25.00029219288479,
-                "done": false,
-                "hard": true,
-                "kind": null,
-                "in_range": false,
-                "shielded": false,
-                "sabotaged_until": null
-            },
-            {
-                "id": "3e097d4a-5aba-46ec-89e5-f1c3979c2308",
-                "lat": 44.99993711821775,
-                "lng": 24.99991107173072,
-                "done": false,
-                "hard": true,
-                "kind": null,
-                "in_range": false,
-                "shielded": false,
-                "sabotaged_until": null
-            },
-            {
-                "id": "4e16e6ea-c86a-4cd7-aa8e-7a28c9cdcec6",
-                "lat": 44.99993711821775,
+                "id": "417f53dd-73dd-4437-a9bf-512ec9f68961",
+                "lat": 44.9998023715415,
                 "lng": 24.999720511153683,
+                "done": false,
+                "hard": true,
+                "kind": null,
+                "in_range": false,
+                "shielded": false,
+                "sabotaged_until": null
+            },
+            {
+                "id": "6e31b9e0-1fac-4d6b-80b4-a19720fbee24",
+                "lat": 44.99993711821775,
+                "lng": 25.000482753461824,
+                "done": false,
+                "hard": true,
+                "kind": null,
+                "in_range": false,
+                "shielded": false,
+                "sabotaged_until": null
+            },
+            {
+                "id": "f8882dc9-35e9-449c-97f9-460e52b99e2b",
+                "lat": 45.000071864894,
+                "lng": 25.000101632307754,
                 "done": false,
                 "hard": true,
                 "kind": null,
@@ -656,10 +661,10 @@
         "disrupted_until": null
     },
     "eliminated": {
-        "id": "e9018385-c45c-43d8-ab3f-a0d6684324b8",
+        "id": "d65fbd06-0f06-45c7-908d-cf4fd354873f",
         "lat": 45,
         "lng": 25,
-        "now": "2026-12-23T11:36:45.727576+02:00",
+        "now": "2026-12-24T11:19:44.791811+02:00",
         "role": {
             "id": "survivor",
             "name": "Survivor",
@@ -671,14 +676,14 @@
         "phase": "hunt",
         "radius": 100,
         "status": "eliminated",
-        "ends_at": "2026-12-23T11:51:40.365375+02:00",
-        "hunt_at": "2026-12-23T11:36:40.365375+02:00"
+        "ends_at": "2026-12-24T11:34:39.407234+02:00",
+        "hunt_at": "2026-12-24T11:19:39.407234+02:00"
     },
     "extraction": {
-        "id": "e9018385-c45c-43d8-ab3f-a0d6684324b8",
+        "id": "d65fbd06-0f06-45c7-908d-cf4fd354873f",
         "lat": 45,
         "lng": 25,
-        "now": "2026-12-23T11:36:45.714554+02:00",
+        "now": "2026-12-24T11:19:44.780848+02:00",
         "role": {
             "id": "engineer",
             "name": "Engineer",
@@ -864,9 +869,14 @@
         "gps_ok": true,
         "radius": 100,
         "status": "alive",
-        "ends_at": "2026-12-23T11:51:40.365375+02:00",
-        "hunt_at": "2026-12-23T11:36:40.365375+02:00",
+        "ends_at": "2026-12-24T11:34:39.407234+02:00",
+        "hunt_at": "2026-12-24T11:19:39.407234+02:00",
         "session": null,
+        "shop_at": {
+            "lat": 45.0002694933525,
+            "lng": 24.999593392630242,
+            "in_range": false
+        },
         "contract": false,
         "progress": {
             "done": 7,
@@ -875,8 +885,8 @@
             "need_hard": 2,
             "extraction": true
         },
-        "ble_token": "fbd5f03a-e013-4bef-bf75-25886070e42f",
-        "proximity": 3,
+        "ble_token": "ac34e118-914b-465b-9e24-d9aeb06f5c50",
+        "proximity": 1,
         "team_list": [
             {
                 "me": true,
@@ -887,7 +897,7 @@
             },
             {
                 "me": false,
-                "name": "Player_3",
+                "name": "Player_2",
                 "role": null,
                 "avatar": null,
                 "status": "active"
@@ -918,42 +928,20 @@
             {
                 "lat": 45,
                 "lng": 25.000190597204575,
-                "name": "Player_3",
-                "range": "Nearby"
+                "name": "Player_2",
+                "range": "Close"
             }
         ],
         "extraction": {
-            "lat": 45.00020661157025,
+            "lat": 44.99993711821775,
             "lng": 25.000101632307754,
             "radius": 8,
             "holding": true
         },
         "objectives": [
             {
-                "id": "11bfbcac-e1da-488d-a103-2d2cc07b2b47",
-                "lat": 44.9998023715415,
-                "lng": 24.999529950576644,
-                "done": true,
-                "hard": false,
-                "kind": null,
-                "in_range": false,
-                "shielded": false,
-                "sabotaged_until": null
-            },
-            {
-                "id": "de24e187-bf85-4cb3-8121-e38beb7dc9dd",
+                "id": "3b5eae52-cca3-4be3-9b18-5dfdf56dcc47",
                 "lat": 45.000071864894,
-                "lng": 24.999720511153683,
-                "done": true,
-                "hard": false,
-                "kind": null,
-                "in_range": false,
-                "shielded": false,
-                "sabotaged_until": null
-            },
-            {
-                "id": "f4859400-56bb-4038-8b10-b83f130acb79",
-                "lat": 44.99993711821775,
                 "lng": 25.00029219288479,
                 "done": true,
                 "hard": false,
@@ -963,8 +951,41 @@
                 "sabotaged_until": null
             },
             {
-                "id": "9afb2646-49ee-4a3c-9e63-54087b67e836",
+                "id": "10dac74f-6981-4bcd-897f-3fc80e8d7154",
+                "lat": 44.99993711821775,
+                "lng": 25.000101632307754,
+                "done": true,
+                "hard": false,
+                "kind": null,
+                "in_range": true,
+                "shielded": false,
+                "sabotaged_until": null
+            },
+            {
+                "id": "70e41c39-70eb-4a32-b3d9-7b05e04c4b4e",
                 "lat": 45.00020661157025,
+                "lng": 25.000101632307754,
+                "done": true,
+                "hard": false,
+                "kind": null,
+                "in_range": false,
+                "shielded": false,
+                "sabotaged_until": null
+            },
+            {
+                "id": "aa499739-3c9f-4112-a051-487c3c6a3c86",
+                "lat": 45.00020661157025,
+                "lng": 25.000482753461824,
+                "done": false,
+                "hard": false,
+                "kind": null,
+                "in_range": false,
+                "shielded": false,
+                "sabotaged_until": null
+            },
+            {
+                "id": "0a0e5bcb-3100-4850-ae41-44bb6a2739f6",
+                "lat": 44.99993711821775,
                 "lng": 24.999720511153683,
                 "done": false,
                 "hard": false,
@@ -974,8 +995,8 @@
                 "sabotaged_until": null
             },
             {
-                "id": "480f49e0-1ee3-439c-bdf8-a4d2c1030c1f",
-                "lat": 44.99993711821775,
+                "id": "2e1ec249-0f2f-4a28-9b57-1fe391b2031e",
+                "lat": 44.9998023715415,
                 "lng": 25.000101632307754,
                 "done": false,
                 "hard": false,
@@ -985,18 +1006,7 @@
                 "sabotaged_until": null
             },
             {
-                "id": "5d08d036-4da8-4a6f-a7f1-bf84e91fdeb5",
-                "lat": 45.000071864894,
-                "lng": 25.00029219288479,
-                "done": false,
-                "hard": false,
-                "kind": null,
-                "in_range": false,
-                "shielded": false,
-                "sabotaged_until": null
-            },
-            {
-                "id": "2825a4cd-49e7-4c7a-be15-135750d006ad",
+                "id": "dea0dd4a-66f8-470a-a983-f3df59cabaac",
                 "lat": 45,
                 "lng": 25,
                 "done": true,
@@ -1007,31 +1017,31 @@
                 "sabotaged_until": null
             },
             {
-                "id": "04949468-fc3d-41f9-a4cb-7a44681f02c2",
-                "lat": 45.00020661157025,
-                "lng": 25.00029219288479,
-                "done": true,
-                "hard": true,
-                "kind": null,
-                "in_range": false,
-                "shielded": false,
-                "sabotaged_until": null
-            },
-            {
-                "id": "3e097d4a-5aba-46ec-89e5-f1c3979c2308",
-                "lat": 44.99993711821775,
-                "lng": 24.99991107173072,
-                "done": true,
-                "hard": true,
-                "kind": null,
-                "in_range": false,
-                "shielded": false,
-                "sabotaged_until": null
-            },
-            {
-                "id": "4e16e6ea-c86a-4cd7-aa8e-7a28c9cdcec6",
-                "lat": 44.99993711821775,
+                "id": "417f53dd-73dd-4437-a9bf-512ec9f68961",
+                "lat": 44.9998023715415,
                 "lng": 24.999720511153683,
+                "done": true,
+                "hard": true,
+                "kind": null,
+                "in_range": false,
+                "shielded": false,
+                "sabotaged_until": null
+            },
+            {
+                "id": "6e31b9e0-1fac-4d6b-80b4-a19720fbee24",
+                "lat": 44.99993711821775,
+                "lng": 25.000482753461824,
+                "done": true,
+                "hard": true,
+                "kind": null,
+                "in_range": false,
+                "shielded": false,
+                "sabotaged_until": null
+            },
+            {
+                "id": "f8882dc9-35e9-449c-97f9-460e52b99e2b",
+                "lat": 45.000071864894,
+                "lng": 25.000101632307754,
                 "done": true,
                 "hard": true,
                 "kind": null,
@@ -1060,7 +1070,7 @@
             "total": 650,
             "needed": 500
         },
-        "party": "38fa932e-c580-4702-85e6-b61a03167c50",
+        "party": "fdf834a7-7f04-41cd-b4dd-77cc727c1884",
         "roles": [
             {
                 "won": 1,
@@ -1086,7 +1096,7 @@
         "avatar": null,
         "history": [
             {
-                "id": "e9018385-c45c-43d8-ab3f-a0d6684324b8",
+                "id": "d65fbd06-0f06-45c7-908d-cf4fd354873f",
                 "xp": 650,
                 "role": "Engineer",
                 "tags": 0,
@@ -1094,7 +1104,7 @@
                 "coins": 625,
                 "status": "escaped",
                 "winner": "survivor",
-                "ended_at": "2026-12-23T11:36:40.365375+02:00",
+                "ended_at": "2026-12-24T11:19:39.407234+02:00",
                 "objectives": 7
             }
         ],
@@ -1313,13 +1323,13 @@
         ],
         "achievements": [
             {
-                "at": "2026-12-23T11:36:45.750996+02:00",
+                "at": "2026-12-24T11:19:44.812374+02:00",
                 "id": "first_match",
                 "name": "Into the Dark",
                 "description": "Finish your first match"
             },
             {
-                "at": "2026-12-23T11:36:45.751899+02:00",
+                "at": "2026-12-24T11:19:44.813209+02:00",
                 "id": "first_escape",
                 "name": "Way Out",
                 "description": "Escape as a Survivor"
@@ -1331,19 +1341,19 @@
                 "description": "Win as a Killer"
             },
             {
-                "at": "2026-12-23T11:36:45.752121+02:00",
+                "at": "2026-12-24T11:19:44.813539+02:00",
                 "id": "clean_escape",
                 "name": "Never Touched",
                 "description": "Escape without a valid tag landing on you"
             },
             {
-                "at": "2026-12-23T11:36:45.752342+02:00",
+                "at": "2026-12-24T11:19:44.813767+02:00",
                 "id": "busy",
                 "name": "Busy Hands",
                 "description": "Complete 3 objectives in one match"
             },
             {
-                "at": "2026-12-23T11:36:45.752775+02:00",
+                "at": "2026-12-24T11:19:44.814254+02:00",
                 "id": "hard_one",
                 "name": "Hard Wired",
                 "description": "Complete a hard objective"
@@ -1396,7 +1406,7 @@
         "code": "2N8BCG",
         "host": "00000000-0000-4000-8000-000000000001",
         "match": null,
-        "party": "38fa932e-c580-4702-85e6-b61a03167c50",
+        "party": "fdf834a7-7f04-41cd-b4dd-77cc727c1884",
         "points": [
         ],
         "radius": 100,
@@ -1464,7 +1474,7 @@
             }
         ],
         "points_ready": 24,
-        "points_needed": 14
+        "points_needed": 15
     },
     "party_state": {
         "lat": 45,
@@ -1474,7 +1484,7 @@
         "code": "2N8BCG",
         "host": "00000000-0000-4000-8000-000000000001",
         "match": null,
-        "party": "38fa932e-c580-4702-85e6-b61a03167c50",
+        "party": "fdf834a7-7f04-41cd-b4dd-77cc727c1884",
         "points": [
             {
                 "id": 1,
@@ -1686,7 +1696,7 @@
             }
         ],
         "points_ready": 24,
-        "points_needed": 14
+        "points_needed": 15
     },
     "match_results": {
         "xp": 650,
