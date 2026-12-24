@@ -3,48 +3,8 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../core/lang.dart';
 import '../core/brand.dart';
-import '../core/config.dart';
 import '../core/theme.dart';
 import '../services/api.dart';
-
-/// Shown only when the app was built without a server address.
-class ServerSetup extends StatefulWidget {
-  const ServerSetup({super.key, required this.onDone});
-  final VoidCallback onDone;
-  @override
-  State<ServerSetup> createState() => _ServerSetupState();
-}
-
-class _ServerSetupState extends State<ServerSetup> {
-  final url = TextEditingController(), key = TextEditingController();
-  String? error;
-  @override
-  Widget build(BuildContext context) => Scaffold(
-          body: SafeArea(
-              child: ListView(padding: const EdgeInsets.all(24), children: [
-        const SizedBox(height: 24),
-        const Center(child: Logo(width: 220)),
-        const SizedBox(height: 32),
-        const Text('Connect to your server', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
-        const SizedBox(height: 8),
-        Text('This build has no server address yet. In Supabase, open Project Settings, then API, and copy the project URL and the publishable (anon) key. Everyone who plays together must use the same two values.', style: TextStyle(color: C.dim)),
-        const SizedBox(height: 20),
-        TextField(controller: url, keyboardType: TextInputType.url, autocorrect: false, decoration: InputDecoration(labelText: tr('Project URL'))),
-        const SizedBox(height: 12),
-        TextField(controller: key, autocorrect: false, decoration: InputDecoration(labelText: tr('Publishable key'))),
-        if (error != null) Padding(padding: const EdgeInsets.only(top: 12), child: Text(error!, style: const TextStyle(color: Color(0xFFFF6B7A)))),
-        const SizedBox(height: 20),
-        FilledButton(
-            onPressed: () async {
-              final u = url.text.trim().replaceAll(RegExp(r'/+$'), ''), k = key.text.trim();
-              final p = AppConfig.problem(u, k);
-              if (p != null) return setState(() => error = p);
-              await AppConfig.save(u, k);
-              widget.onDone();
-            },
-            child: const Text('CONNECT')),
-      ])));
-}
 
 enum _Mode { login, register, forgot, reset, confirm }
 

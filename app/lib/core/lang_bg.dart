@@ -7,12 +7,7 @@ const bulgarian = <String, String>{
   'HIDE. SURVIVE. ESCAPE.': 'СКРИЙ СЕ. ОЦЕЛЕЙ. ИЗБЯГАЙ.',
 
   // Server setup and accounts
-  'Connect to your server': 'Свържи се със сървъра',
-  'This build has no server address yet. In Supabase, open Project Settings, then API, and copy the project URL and the publishable (anon) key. Everyone who plays together must use the same two values.':
-      'Това приложение още няма адрес на сървър. В Supabase отвори Project Settings, после API, и копирай адреса на проекта и публичния ключ (publishable/anon). Всички, които играят заедно, трябва да ползват същите две стойности.',
-  'Project URL': 'Адрес на проекта', 'Publishable key': 'Публичен ключ', 'CONNECT': 'СВЪРЖИ',
-  'The address should look like https://abcd.supabase.co': 'Адресът трябва да изглежда така: https://abcd.supabase.co', 'That key is too short.': 'Този ключ е твърде къс.',
-  'That is the secret key. Use the publishable (anon) key.': 'Това е тайният ключ. Използвай публичния (publishable/anon).',
+
   'Sign in': 'Вход', 'SIGN IN': 'ВЛЕЗ', 'Create your account': 'Създай профил', 'CREATE ACCOUNT': 'СЪЗДАЙ ПРОФИЛ', 'Confirm your email': 'Потвърди имейла си', 'CONFIRM': 'ПОТВЪРДИ',
   'Reset your password': 'Смени забравена парола', 'SEND CODE': 'ИЗПРАТИ КОД', 'Choose a new password': 'Избери нова парола', 'SAVE PASSWORD': 'ЗАПАЗИ ПАРОЛАТА', 'PLEASE WAIT': 'ИЗЧАКАЙ',
   'Username': 'Потребителско име', 'Email': 'Имейл', 'Password': 'Парола', 'New password': 'Нова парола', 'Code from the email': 'Код от имейла', 'Forgot password': 'Забравена парола', 'Back to sign in': 'Обратно към входа',

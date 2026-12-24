@@ -16,7 +16,6 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
   await Settings.instance.load();
-  await AppConfig.load();
   runApp(const HuntedApp());
 }
 
@@ -34,7 +33,7 @@ class HuntedApp extends StatelessWidget {
           ));
 }
 
-/// Launch, then server setup (only if the build has no server), then sign in, then the app.
+/// Launch, then sign in, then the app.
 class Gate extends StatefulWidget {
   const Gate({super.key});
   @override
@@ -50,11 +49,11 @@ class _GateState extends State<Gate> {
   @override
   void initState() {
     super.initState();
-    if (AppConfig.ready) _boot();
+    _boot();
   }
 
   Future<void> _boot() async {
-    setState(() => error = null);
+    if (error != null) setState(() => error = null);
     try {
       await Supabase.initialize(url: AppConfig.url, publishableKey: AppConfig.key);
       session = Supabase.instance.client.auth.currentSession;
@@ -75,7 +74,6 @@ class _GateState extends State<Gate> {
 
   @override
   Widget build(BuildContext context) {
-    if (!AppConfig.ready) return ServerSetup(onDone: _boot);
     if (error != null) return Scaffold(body: Problem(error!, _boot));
     if (!started) return const Scaffold(body: Center(child: Logo()));
     return session == null ? const AuthScreen() : Shell(key: ValueKey(session!.user.id));

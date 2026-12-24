@@ -273,6 +273,61 @@ void main() {
     await close(t);
   });
 
+  // Pictures for people, with the real street map and a sample match in a public park:
+  // flutter test test/screens_test.dart --plain-name 'map pictures' --dart-define=SHOTS=<folder>
+  testWidgets('map pictures', (t) async {
+    HttpOverrides.global = null;
+    const lat = 42.6828, lng = 23.3445;
+    Object? move(Object? v, [double k = 1.7]) => switch (v) {
+          Map m => () {
+              final j = m['in_range'] == true ? 1.0 : k;
+              return {for (final e in m.entries) '${e.key}': e.key == 'lat' && e.value is num ? lat + ((e.value as num) - 45) * j : e.key == 'lng' && e.value is num ? lng + ((e.value as num) - 25) * j : move(e.value, k)};
+            }(),
+          List l => [for (final x in l) move(x, k)],
+          _ => v,
+        };
+    final messenger = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    for (final c in ['flutter.baseflow.com/geolocator', 'flutter.baseflow.com/geolocator_android']) {
+      messenger.setMockMethodCallHandler(MethodChannel(c), (m) async => switch (m.method) { 'isLocationServiceEnabled' => true, 'checkPermission' || 'requestPermission' => 3, _ => null });
+    }
+    for (final c in ['flutter.baseflow.com/geolocator_updates', 'flutter.baseflow.com/geolocator_updates_android']) {
+      messenger.setMockStreamHandler(EventChannel(c), MockStreamHandler.inline(onListen: (_, sink) => sink.success({'latitude': lat, 'longitude': lng, 'timestamp': DateTime.now().millisecondsSinceEpoch, 'accuracy': 4.0, 'altitude': 0.0, 'altitude_accuracy': 0.0, 'heading': 0.0, 'heading_accuracy': 0.0, 'speed': 0.0, 'speed_accuracy': 0.0, 'is_mocked': false})));
+    }
+    Future<void> tiles([int rounds = 12]) async {
+      for (var i = 0; i < rounds; i++) {
+        await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 250)));
+        await t.pump(const Duration(milliseconds: 120));
+      }
+    }
+
+    final party = answers['party_state'] = move(fx['party_state'], 2)! as Map<String, dynamic>;
+    answers['safe-points'] = {'stored': 24};
+    await open(t, AreaScreen(party));
+    await tiles(70); // the first map tiles come over the network
+    await shoot(t, 'map_1_area');
+    await t.tap(find.text('FIND SAFE SPOTS'));
+    await tiles();
+    await shoot(t, 'map_2_spots');
+    await close(t);
+    for (final (n, k) in ['prep', 'survivor', 'killer', 'extraction'].indexed) {
+      answers['heartbeat'] = move(live(k));
+      await open(t, const MatchScreen('m'));
+      await tiles();
+      await shoot(t, 'map_${n + 3}_$k');
+      if (k == 'survivor') {
+        await t.tap(find.text('SHOP'));
+        await tiles();
+        await shoot(t, 'map_7_shop');
+        await t.tap(find.byTooltip('Close'));
+        await tiles();
+        await t.tap(find.text('SURVIVOR'));
+        await tiles();
+        await shoot(t, 'map_8_team');
+      }
+      await close(t);
+    }
+  }, skip: shots.isEmpty);
+
   testWidgets('changing the language updates the open screen', (t) async {
     await open(t, ListenableBuilder(listenable: Settings.instance, builder: (_, _) => Lang(code: languageCode, child: const Shell())));
     expect(find.text('Home'), findsOneWidget);

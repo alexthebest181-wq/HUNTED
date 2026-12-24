@@ -99,7 +99,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           await Api.db.auth.signOut();
         }, 'Account deleted');
       }, c: const Color(0xFFFF6B7A)),
-      if (!AppConfig.builtIn) Padding(padding: const EdgeInsets.all(20), child: Label('Server: ${Uri.parse(AppConfig.url).host}')),
+      Padding(padding: const EdgeInsets.all(20), child: Text('HUNTED ${AppConfig.version}', raw: true, style: TextStyle(color: C.dim))),
     ]);
   }
 }

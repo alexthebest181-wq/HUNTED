@@ -10,7 +10,7 @@
 
 Or open the **Actions** tab, choose the top green run and tap **TAP HERE TO DOWNLOAD** on its page. Every push to `main` builds a new app.
 
-The app needs a server before anyone can play. That is steps 1 to 3, about 20 minutes, once.
+The app connects to the HUNTED server by itself. Steps 1 to 3 are only for running your own server.
 
 ## 1. Create the server (Supabase, free tier works for testing)
 
@@ -37,12 +37,9 @@ Without this everything else works, and the radio button says radio is not set u
 
 ## 3. Connect the app
 
-You need two values from Supabase, **Project Settings > API**: the project URL and the **publishable** (anon) key. Never use the secret or service-role key.
+Nothing to do for the HUNTED server: its address and public key are built into the app, in `app/lib/core/config.dart`. The version is shown at the bottom of the app's Settings.
 
-Builds from this repository already connect to the HUNTED server set in `.github/workflows/build.yml`. To use another one:
-
-- **Best:** in GitHub, open **Settings > Secrets and variables > Actions > Variables** and add `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`. Run the workflow again. Every new APK then connects by itself.
-- **Quick:** type them into the app the first time it opens, on each phone.
+To use another server, change the two values there, or add `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` in GitHub under **Settings > Secrets and variables > Actions > Variables**. Both are in Supabase under **Project Settings > API**. Only use the **publishable** key, never the secret or service-role key.
 
 ## 4. Optional: your own signing key
 

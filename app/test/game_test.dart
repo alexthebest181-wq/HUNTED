@@ -5,7 +5,6 @@ import 'package:hunted/core/config.dart';
 import 'package:hunted/core/settings.dart';
 import 'package:hunted/core/theme.dart';
 import 'package:hunted/puzzles/puzzles.dart';
-import 'package:hunted/screens/auth.dart';
 import 'package:hunted/screens/results.dart';
 import 'package:hunted/screens/shell.dart';
 import 'package:hunted/services/api.dart';
@@ -47,10 +46,10 @@ void main() {
     expect(readPartyCode(null), isNull);
   });
 
-  test('server settings refuse the secret key', () {
-    expect(AppConfig.problem('https://a.supabase.co', 'sb_publishable_0123456789'), isNull);
-    expect(AppConfig.problem('https://a.supabase.co', 'sb_secret_${'x' * 20}'), contains('secret'));
-    expect(AppConfig.problem('http://a.supabase.co', 'sb_publishable_0123456789'), isNotNull);
+  test('the app always has a server and never a secret key', () {
+    expect(Uri.parse(AppConfig.url).scheme, 'https');
+    expect(Uri.parse(AppConfig.url).host, isNotEmpty);
+    expect(AppConfig.key, startsWith('sb_publishable_'));
   });
 
   test('every refusal has a readable message', () {
@@ -125,14 +124,8 @@ void main() {
     expect(t.takeException(), isNull);
   });
 
-  testWidgets('setup and safety screens fit', (t) async {
+  testWidgets('safety screen fits', (t) async {
     phone(t);
-    await t.pumpWidget(app(ServerSetup(onDone: () {}), scale: 1.4));
-    await t.scrollUntilVisible(find.text('CONNECT'), 120, scrollable: find.byType(Scrollable).first);
-    await t.tap(find.text('CONNECT'));
-    await t.pump();
-    expect(find.textContaining('should look like'), findsOneWidget);
-    expect(t.takeException(), isNull);
     await t.pumpWidget(app(const SafetyScreen(), scale: 1.4));
     await t.pump();
     expect(find.text('I WILL PLAY SAFELY'), findsOneWidget);
